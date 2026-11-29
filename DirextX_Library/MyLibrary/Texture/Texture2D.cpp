@@ -177,11 +177,12 @@ void Texture2D::Draw()
 	auto vbView = vertexBuffer->GetView(); // 頂点バッファビュー
 
 	commandList->SetGraphicsRootSignature(rootSignature->Get()); // ルートシグネチャをセット
-	commandList->SetPipelineState(pipelineState->GetPipelineState()); // パイプラインステートをセット
+	commandList->SetPipelineState(ResolveShaderPipeline(pipelineState.get())); // パイプラインステートをセット（カスタムシェーダーが有効ならそちら）
 	commandList->SetDescriptorHeaps(1, DescriptorHeap::GetInstance()->GetHeap().GetAddressOf());
 	
 	commandList->SetGraphicsRootConstantBufferView(0, constBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
 	commandList->SetGraphicsRootDescriptorTable(1, descriptorHandle->handleGPU);
+	BindShaderConstants(commandList, currentIndex); // カスタムシェーダー用の b8
 
 	commandList->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST);//適切な形に表示をするようにする
 
@@ -244,6 +245,20 @@ void Texture2D::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::ws
 void Texture2D::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	ApplyShaderBlendMode(_blendState);
+}
+
+ShaderPipelineParams Texture2D::GetShaderPipelineParams() const
+{
+	ShaderPipelineParams params;
+	params.rootSignature = rootSignature ? rootSignature->Get() : nullptr; // Load で作られる
+	params.inputLayout = Vertex::InputLayout;
+	params.topologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	params.fillMode = D3D12_FILL_MODE_SOLID;
+	params.constantRootIndex = 2; // SetTextureRootSampler の b8
+	params.defaultVsPath = L"Shader/2DTextureShader/2DTextureVertexShader.hlsl";
+	params.defaultVsEntry = "TexVsMain";
+	return params;
 }
 
 void Texture2D::SetAlpha(float _alphaValue)

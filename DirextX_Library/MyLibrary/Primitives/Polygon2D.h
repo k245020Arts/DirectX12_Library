@@ -32,6 +32,11 @@ protected:
 
     void Set2DMatrix();
 
+	// ShaderSupport : カスタムシェーダー用のパイプライン情報
+	ShaderPipelineParams GetShaderPipelineParams() const override;
+
+	D3D12_PRIMITIVE_TOPOLOGY_TYPE pipelineTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE; // SetPipelineState で渡されたもの
+
 	std::unique_ptr<VertexBuffer> vertexBuffer;
 	std::unique_ptr<RootSignature> rootSignature;
 	std::unique_ptr<PipelineState> pipelineState;

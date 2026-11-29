@@ -203,6 +203,7 @@
     <ClCompile Include="MyLibrary\RootSignature\RootSignature.cpp" />
     <ClCompile Include="MyLibrary\Scene\Scene.cpp" />
     <ClCompile Include="MyLibrary\ShaderStruct\ShaderStruct.cpp" />
+    <ClCompile Include="MyLibrary\Shader\Shader.cpp" />
     <ClCompile Include="MyLibrary\Shadow\ShadowCamera.cpp" />
     <ClCompile Include="MyLibrary\Shadow\ShadowMapCreater.cpp" />
     <ClCompile Include="MyLibrary\Shadow\ShadowMapDebug.cpp" />
@@ -298,6 +299,7 @@
     <ClInclude Include="MyLibrary\RootSignature\RootSignature.h" />
     <ClInclude Include="MyLibrary\Scene\Scene.h" />
     <ClInclude Include="MyLibrary\ShaderStruct\ShaderStruct.h" />
+    <ClInclude Include="MyLibrary\Shader\Shader.h" />
     <ClInclude Include="MyLibrary\Shadow\ShadowCamera.h" />
     <ClInclude Include="MyLibrary\Shadow\ShadowMapCreater.h" />
     <ClInclude Include="MyLibrary\Shadow\ShadowMapDebug.h" />
@@ -435,6 +437,14 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\HellMetoPixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\PostEffectBaseShader\Bloom\BloomBlurPixelShader.hlsl">

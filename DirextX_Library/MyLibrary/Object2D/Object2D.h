@@ -1,8 +1,8 @@
 #pragma once
-#include "../ShaderStruct/ShaderStruct.h"
+#include "../Shader/Shader.h"
 #include "Object2DManager.h"
 
-class Object2D
+class Object2D : public ShaderSupport
 {
 public:
 

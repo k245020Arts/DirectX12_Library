@@ -14,13 +14,16 @@ void Polygon2D::Draw()
 
 	commandList->SetGraphicsRootSignature(rootSignature->Get()); // ルートシグネチャをセット
 	if (fillMode) {
-		commandList->SetPipelineState(pipelineState->GetPipelineState()); // パイプラインステートをセット
+		commandList->SetPipelineState(ResolveShaderPipeline(pipelineState.get())); // パイプラインステートをセット（カスタムシェーダーが有効ならそちら）
 	}
 	else {
 		commandList->SetPipelineState(wireFramePipelineState->GetPipelineState()); // パイプラインステートをセット
 	}
 	
 	commandList->SetGraphicsRootConstantBufferView(0, constBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
+	if (fillMode) {
+		BindShaderConstants(commandList, currentIndex); // カスタムシェーダー用の b8
+	}
 
 	if (fillMode) {
 		commandList->IASetPrimitiveTopology(drawType);//適切な形に表示をするようにする
@@ -119,6 +122,7 @@ void Polygon2D::Init(const std::vector<Vertex>& _vertices, const std::vector<uin
 
 void Polygon2D::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology,std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
 {
+	pipelineTopologyType = topology; // カスタムシェーダーのパイプラインでも同じ形で描く
 	pipelineState = std::make_unique<PipelineState>(topology);
 	pipelineState->SetInputLayout(Vertex::InputLayout);
 	pipelineState->SetRootSignature(rootSignature->Get());
@@ -185,6 +189,20 @@ void Polygon2D::Set2DMatrix()
 void Polygon2D::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	ApplyShaderBlendMode(_blendState);
+}
+
+ShaderPipelineParams Polygon2D::GetShaderPipelineParams() const
+{
+	ShaderPipelineParams params;
+	params.rootSignature = rootSignature ? rootSignature->Get() : nullptr;
+	params.inputLayout = Vertex::InputLayout;
+	params.topologyType = pipelineTopologyType;
+	params.fillMode = D3D12_FILL_MODE_SOLID;
+	params.constantRootIndex = 1; // SetNormalRootSignature の b8
+	params.defaultVsPath = L"Shader/2DBaseShader/Basic_VertexShader.hlsl";
+	params.defaultVsEntry = "BasicVS";
+	return params;
 }
 
 void Polygon2D::SetAlpha(float _alphaValue)

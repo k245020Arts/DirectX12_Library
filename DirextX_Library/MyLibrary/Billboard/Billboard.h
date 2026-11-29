@@ -63,6 +63,9 @@ private:
 
 	void VertexMapping(const Camera3D* _camera)override;
 
+	// ShaderSupport : カスタムシェーダー用のパイプライン情報
+	ShaderPipelineParams GetShaderPipelineParams() const override;
+
 	void SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);
 
 

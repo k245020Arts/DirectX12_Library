@@ -86,6 +86,9 @@ private:
 	void Update()override;
 	void Draw()override;
 
+    // ShaderSupport : カスタムシェーダー用のパイプライン情報
+    ShaderPipelineParams GetShaderPipelineParams() const override;
+
     void Set2DMatrix();
 
     void SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);

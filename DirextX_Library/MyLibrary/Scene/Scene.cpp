@@ -31,6 +31,7 @@ static const float CLICK_TIME = 0.2f;
 #define MODEL
 
 float lightRotation = 0.0f;;
+std::shared_ptr<Shader> hellMetoShader;
 
 Scene::Scene()
 {
@@ -194,6 +195,13 @@ Scene::Scene()
 
 	hellMeto = new FBXModel();
 	hellMeto->Load("data/Test/HellMeto.fbx", false, true);
+	hellMetoShader = Shader::Create(L"Shader/HellMetoPixelShader.hlsl","main");
+	hellMeto->SetShader(hellMetoShader);
+	hellMeto->EnableShader(true);
+	hellMetoShader->CreateConstantBuffer<TTime>();
+	
+	model->SetShader(hellMetoShader);
+	model->EnableShader(true);
 
 	hellMeto->GetTransform().position = Vector3(200.0f, 200.0f, -200.0f);
 
@@ -502,6 +510,9 @@ void Scene::Update()
 	}
 
 #endif
+
+	shaderTime.time += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
+	hellMetoShader->SetConstant(shaderTime);
 
 	MoveCamera();
 

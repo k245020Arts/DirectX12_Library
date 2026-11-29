@@ -292,6 +292,7 @@ void PipelineState::SetVS(std::wstring filePath, std::string _entryPoint)
 {
 	// 頂点シェーダー読み込み
 	HRESULT hr = S_OK;
+	vsCompiled = false;
 	const bool compiled = CompileShaderCached(filePath, _entryPoint, "vs_5_0", pVSBlob, errorBlob, hr);
 
 	if (!compiled)
@@ -310,12 +311,14 @@ void PipelineState::SetVS(std::wstring filePath, std::string _entryPoint)
 	}
 
 	desc.VS = CD3DX12_SHADER_BYTECODE(pVSBlob.Get());
+	vsCompiled = true;
 }
 
 void PipelineState::SetPS(std::wstring filePath, std::string _entryPoint)
 {
 	// 頂点シェーダー読み込み
 	HRESULT hr = S_OK;
+	psCompiled = false;
 	const bool compiled = CompileShaderCached(filePath, _entryPoint, "ps_5_0", pPSBlob, errorBlob, hr);
 
 	if (!compiled)
@@ -333,6 +336,7 @@ void PipelineState::SetPS(std::wstring filePath, std::string _entryPoint)
 	}
 
 	desc.PS = CD3DX12_SHADER_BYTECODE(pPSBlob.Get());
+	psCompiled = true;
 }
 
 void PipelineState::Create()

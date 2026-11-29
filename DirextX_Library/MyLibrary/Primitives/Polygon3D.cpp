@@ -33,7 +33,7 @@ void Polygon3D::Draw()
 
 	commandList->SetGraphicsRootSignature(rootSignature->Get()); // ルートシグネチャをセット
 	if (fillMode) {
-		commandList->SetPipelineState(pipelineState->GetPipelineState()); // パイプラインステートをセット
+		commandList->SetPipelineState(ResolveShaderPipeline(pipelineState.get())); // パイプラインステートをセット（カスタムシェーダーが有効ならそちら）
 	}
 	else {
 		commandList->SetPipelineState(wireFramePipelineState->GetPipelineState()); // パイプラインステートをセット
@@ -42,6 +42,9 @@ void Polygon3D::Draw()
 	commandList->SetDescriptorHeaps(1, DescriptorHeap::GetInstance()->GetHeap().GetAddressOf());
 
 	commandList->SetGraphicsRootConstantBufferView(0, constBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
+	if (fillMode) {
+		BindShaderConstants(commandList, currentIndex); // カスタムシェーダー用の b8
+	}
 	commandList->SetGraphicsRootDescriptorTable(1, descriptorHandle->handleGPU);
 	commandList->SetGraphicsRootConstantBufferView(2, lightConstBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
 	if (shadowMapHandle != nullptr) {
@@ -211,6 +214,7 @@ void Polygon3D::Init(const std::vector<Vertex>& _vertices, const std::vector<uin
 
 void Polygon3D::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
 {
+	pipelineTopologyType = topology; // カスタムシェーダーのパイプラインでも同じ形で描く
 	pipelineState = std::make_unique<PipelineState>(topology);
 	pipelineState->SetInputLayout(VertexSkinning3D::InputLayout);
 	pipelineState->SetRootSignature(rootSignature->Get());
@@ -328,6 +332,23 @@ void Polygon3D::VertexMapping(const Camera3D* _camera)
 void Polygon3D::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	ApplyShaderBlendMode(_blendState);
+}
+
+ShaderPipelineParams Polygon3D::GetShaderPipelineParams() const
+{
+	ShaderPipelineParams params;
+	params.rootSignature = rootSignature ? rootSignature->Get() : nullptr;
+	params.inputLayout = VertexSkinning3D::InputLayout; // SetPipelineState と同じ
+	params.topologyType = pipelineTopologyType;
+	params.fillMode = D3D12_FILL_MODE_SOLID;
+	params.renderTargetFormats = SceneLayout::Formats; // シーン描画はマルチレンダーターゲット
+	params.renderTargetCount = SceneLayout::Count;
+	params.extraTargetOutput = true;                   // Bloom ターゲットにも出力する（SetPipelineState と同じ）
+	params.constantRootIndex = 4; // Set3DRootSignature の b8
+	params.defaultVsPath = L"Shader/3DBaseShader/3DBaseVertexShader.hlsl";
+	params.defaultVsEntry = "BasicVS_3D";
+	return params;
 }
 
 void Polygon3D::SetAlpha(float _alphaValue)

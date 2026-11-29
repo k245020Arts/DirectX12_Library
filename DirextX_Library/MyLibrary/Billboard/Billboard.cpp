@@ -129,6 +129,22 @@ ResultErrorHandle Billboard::Load(const std::string& _path)
 	return handle;
 }
 
+ShaderPipelineParams Billboard::GetShaderPipelineParams() const
+{
+	ShaderPipelineParams params;
+	params.rootSignature = rootSignature ? rootSignature->Get() : nullptr; // Load で作られる
+	params.inputLayout = Vertex::InputLayout;
+	params.topologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	params.fillMode = D3D12_FILL_MODE_SOLID;
+	params.renderTargetFormats = SceneLayout::Formats; // シーン描画はマルチレンダーターゲット
+	params.renderTargetCount = SceneLayout::Count;
+	params.extraTargetOutput = false;                  // Bloom ターゲットには書かない（SetPipelineState と同じ）
+	params.constantRootIndex = 2; // SetTextureRootSampler の b8
+	params.defaultVsPath = L"Shader/2DTextureShader/2DTextureVertexShader.hlsl";
+	params.defaultVsEntry = "TexVsMain";
+	return params;
+}
+
 void Billboard::SetBillBoardType(bool _yBillboard)
 {
 	yBillBoard = _yBillboard;
@@ -292,11 +308,12 @@ void Billboard::Draw()
 	auto vbView = vertexBuffer->GetView(); // 頂点バッファビュー
 
 	commandList->SetGraphicsRootSignature(rootSignature->Get()); // ルートシグネチャをセット
-	commandList->SetPipelineState(pipelineState->GetPipelineState()); // パイプラインステートをセット
+	commandList->SetPipelineState(ResolveShaderPipeline(pipelineState.get())); // パイプラインステートをセット（カスタムシェーダーが有効ならそちら）
 	commandList->SetDescriptorHeaps(1, DescriptorHeap::GetInstance()->GetHeap().GetAddressOf());
 
 	commandList->SetGraphicsRootConstantBufferView(0, constBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
 	commandList->SetGraphicsRootDescriptorTable(1, descriptorHandle->handleGPU);
+	BindShaderConstants(commandList, currentIndex); // カスタムシェーダー用の b8
 
 	commandList->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST);//適切な形に表示をするようにする
 

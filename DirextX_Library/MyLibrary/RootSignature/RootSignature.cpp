@@ -71,7 +71,7 @@ void RootSignature::SetTextureRootSampler()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS; // ハルシェーダーのルートシグネチャへのアクセスを拒否する
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS; // ジオメトリシェーダーのルートシグネチャへのアクセスを拒否する
 
-	CD3DX12_ROOT_PARAMETER rootParam[2] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[3] = {};
 	rootParam[0].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL); // b0の定数バッファを設定、全てのシェーダーから見えるようにする
 
 	// スタティックサンプラーの設定
@@ -98,6 +98,10 @@ void RootSignature::SetTextureRootSampler()
 	rootParam[1].DescriptorTable.pDescriptorRanges = &descTblRange;
 	rootParam[1].DescriptorTable.NumDescriptorRanges = 1;
 	rootParam[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+
+	// RootParameter 2 : b8 カスタムシェーダー用の定数バッファ（Shader::CreateConstantBuffer）
+	// 番号を変えるときは Texture2D.cpp / Billboard.cpp の GetShaderPipelineParams も合わせる
+	rootParam[2].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	// ルートシグニチャの設定（設定したいルートパラメーターとスタティックサンプラーを入れる）
 	D3D12_ROOT_SIGNATURE_DESC desc = {};
@@ -137,8 +141,12 @@ void RootSignature::SetNormalRootSignature()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS; // ハルシェーダーのルートシグネチャへのアクセスを拒否する
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS; // ジオメトリシェーダーのルートシグネチャへのアクセスを拒否する
 
-	CD3DX12_ROOT_PARAMETER rootParam[1] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[2] = {};
 	rootParam[0].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL); // b0の定数バッファを設定、全てのシェーダーから見えるようにする
+
+	// RootParameter 1 : b8 カスタムシェーダー用の定数バッファ（Shader::CreateConstantBuffer）
+	// ※ 番号を変えるときは Polygon2D.cpp の GetShaderPipelineParams も合わせること
+	rootParam[1].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	// スタティックサンプラーの設定
 	auto sampler = CD3DX12_STATIC_SAMPLER_DESC(0, D3D12_FILTER_MIN_MAG_MIP_LINEAR);
@@ -254,6 +262,9 @@ void RootSignature::SetModelRootSignature()
 
 	//RootParameter 9 : b6 Height
 	rootParam[10].InitAsConstantBufferView(6, 0, D3D12_SHADER_VISIBILITY_ALL);
+
+	// RootParameter 11 : b8 カスタムシェーダー用の定数バッファ（FBXModel::CreateCustomConstantBuffer）
+	// ここの番号を変えるときは、FBXModel.cpp の kCustomCBVRootIndexStandard も合わせる
 	rootParam[11].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0
@@ -394,7 +405,7 @@ void RootSignature::Set3DRootSignature()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS; // ハルシェーダーのルートシグネチャへのアクセスを拒否する
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS; // ジオメトリシェーダーのルートシグネチャへのアクセスを拒否する
 
-	CD3DX12_ROOT_PARAMETER rootParam[4] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[5] = {};
 	rootParam[0].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL); // b0の定数バッファを設定、全てのシェーダーから見えるようにする
 
 	// rootParam[1] : t0
@@ -424,6 +435,10 @@ void RootSignature::Set3DRootSignature()
 	shadowMapRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
 	rootParam[3].InitAsDescriptorTable(1, &shadowMapRange, D3D12_SHADER_VISIBILITY_PIXEL);
+
+	// RootParameter 4 : b8 カスタムシェーダー用の定数バッファ（Shader::CreateConstantBuffer）
+	//番号を変えるときは Polygon3D.cpp の GetShaderPipelineParams も合わせる
+	rootParam[4].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0
 	D3D12_STATIC_SAMPLER_DESC samplerDescs[3] = {};
@@ -978,6 +993,8 @@ void RootSignature::SetPBRRootSignature()
 
 	rootParam[14].InitAsDescriptorTable(1, &aoRange, D3D12_SHADER_VISIBILITY_ALL);
 
+	// RootParameter 15 : b8 カスタムシェーダー用の定数バッファ（FBXModel::CreateCustomConstantBuffer）
+	// ここの番号を変えるときは、FBXModel.cpp の kCustomCBVRootIndexPBR も合わせる
 	rootParam[15].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0

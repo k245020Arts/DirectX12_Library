@@ -1,6 +1,5 @@
 #pragma once
 #include "../Object3D/Object3D.h"
-#include "../ShaderStruct/ShaderStruct.h"
 #include <memory>
 #include "../Texture/TextureLoader.h"
 #include "../DescriptorHeap/DescriptorHeap.h"
@@ -42,6 +41,11 @@ protected:
 
 	void CreateWhiteTextureHandle();
 	void SetShadowPipelineState();
+
+	// ShaderSupport : カスタムシェーダー用のパイプライン情報
+	ShaderPipelineParams GetShaderPipelineParams() const override;
+
+	D3D12_PRIMITIVE_TOPOLOGY_TYPE pipelineTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE; // SetPipelineState で渡されたもの
 
 	void VertexMapping(const Camera3D* _camera)override;
 	void Init(const std::vector<Vertex>& _vertices, const std::vector<uint32_t>& _indices);

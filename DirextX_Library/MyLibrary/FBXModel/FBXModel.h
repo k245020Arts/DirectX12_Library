@@ -26,7 +26,7 @@ enum class RenderingMode
 	PBR
 };
 
-// カスタムシェーダーが「どちらのルートシグネチャ（レジスタの並び）」で書かれているか
+// FBXModel のカスタムシェーダーが「どちらのルートシグネチャ（レジスタの並び）」で書かれているか
 //  Standard : FBXModelPixelShader.hlsl と同じ並び（b0〜b6, t0〜t3 など）
 //  PBR      : PBRPixelShader.hlsl と同じ並び（Standard に加えて b7, t4〜t6 が使える）
 enum class CustomShaderBase
@@ -35,15 +35,6 @@ enum class CustomShaderBase
 	PBR
 };
 
-// FBXModel に登録するカスタムシェーダーの指定
-struct CustomShaderDesc
-{
-	std::wstring vsFilePath = L"Shader/FBXModelShader/FBXModelVertexShader.hlsl";
-	std::string  vsEntryPoint = "BasicVS_FBX";
-	std::wstring psFilePath;
-	std::string  psEntryPoint = "main";
-	CustomShaderBase base = CustomShaderBase::PBR;
-};
 
 struct NodeData
 {
@@ -207,87 +198,17 @@ public:
 	}
 
 	// ---------------- カスタムシェーダー ----------------
-	// 通常の FBXModelShader（Standard / PBR）以外のシェーダーで、このモデルを描画できるようにする。
+	// 使い方は Shader.h を参照（2D / Texture2D / Billboard / 3D と同じ）。
 	//
-	//  1. Load の後で SetCustomShader() に、シェーダーのファイルとエントリーポイントを渡して登録する
-	//  2. EnableCustomShader(true) で「カスタムシェーダーを使う」に切り替える
-	// 戻り値: 登録できたかどうか。失敗したときは、前に登録していたものがそのまま残る
-	bool SetCustomShader(const CustomShaderDesc& _desc);
-	bool SetCustomShader(const std::wstring& _psFilePath, const std::string& _psEntryPoint, CustomShaderBase _base = CustomShaderBase::PBR);
-
-	// 登録したカスタムシェーダーを破棄して、通常のシェーダーに戻す
-	void ClearCustomShader();
-
-	// カスタムシェーダーを使うかどうか。登録されていないときは true にできない（戻り値 false）
-	bool EnableCustomShader(bool _enable);
-
-	// ---- カスタムシェーダー用の定数バッファ（HLSL では register(b8)）----
-	// 登録したカスタムシェーダーに、自分の構造体をそのまま渡せる。
+	//   model->Load("data/Walking.fbx");
+	//   model->SetShader(Shader::Create(L"Shader/MyShader/ToonPixelShader.hlsl", "main"), CustomShaderBase::PBR);
+	//   model->EnableShader(true);
 	//
-	//   struct ToonParam { Vector3 shadeColor; float threshold; };   // HLSL の cbuffer と並びをそろえる（16バイト境界に注意）
-	//   model->CreateCustomConstantBuffer<ToonParam>({ Vector3(0.2f, 0.2f, 0.4f), 0.5f });
-	//   model->SetCustomConstant(toonParam);                         // 毎フレーム呼んでよい
-	//
-	//   cbuffer ToonParam : register(b8) { float3 shadeColor; float threshold; };
-	//
-	// ・カスタムシェーダーを使っている間だけ b8 に渡される（通常のシェーダーには渡さない）
-	// ・b8 を読むシェーダーは、必ず CreateCustomConstantBuffer を呼んだモデルにだけ登録すること
-	//   （作らないまま読むと、デバッグレイヤーが「ルートパラメーター未設定」を出す）
-	// ・定数バッファは1つだけ。複数の値が必要なら、1つの構造体にまとめる
-	// ・型 T を変えて作り直すと、前のバッファは破棄される
-	template<typename T>
-	bool CreateCustomConstantBuffer(const T& _initial = T{})
-	{
-		static_assert(std::is_trivially_copyable<T>::value, "定数バッファに使う型は、単純な値だけで作ること");
-
-		std::vector<std::shared_ptr<ConstBuffer>> buffers(FRAME_BUFFER_COUNT);
-		for (auto& cb : buffers)
-		{
-			cb = std::make_shared<ConstBuffer>(sizeof(T));
-			if (!cb->IsValid())
-			{
-				OutputDebugStringW(L"カスタムシェーダー用定数バッファの生成に失敗\n");
-				return false; // 今までのバッファはそのまま残す
-			}
-			*cb->GetPtr<T>() = _initial;
-		}
-
-		customConstant = std::move(buffers);
-		customConstantSize = sizeof(T);
-		return true;
-	}
-
-	// 値を更新する。全フレーム分に書くので、描画中のフレームとぶつからない。
-	// CreateCustomConstantBuffer で作った型と、違う型を渡すと失敗する（false）
-	template<typename T>
-	bool SetCustomConstant(const T& _value)
-	{
-		static_assert(std::is_trivially_copyable<T>::value, "定数バッファに使う型は、単純な値だけで作ること");
-
-		if (customConstant.empty() || sizeof(T) != customConstantSize)
-		{
-			OutputDebugStringW(L"SetCustomConstant: バッファが未作成か、型のサイズが違います\n");
-			return false;
-		}
-		for (auto& cb : customConstant)
-		{
-			*cb->GetPtr<T>() = _value;
-		}
-		return true;
-	}
-
-	void ClearCustomConstantBuffer()
-	{
-		customConstant.clear();
-		customConstantSize = 0;
-	}
-
-	bool HasCustomConstantBuffer() const { return !customConstant.empty(); }
-
-	// 登録済みか
-	bool HasCustomShader() const { return customPipelineState != nullptr; }
-	// 今、カスタムシェーダーで描画しているか（登録済み かつ ON）
-	bool IsCustomShaderEnabled() const { return useCustomShader && HasCustomShader(); }
+	// ・Load の後で登録する
+	// ・_base は、シェーダーを Standard / PBR のどちらのレジスタの並びで書いたか
+	// ・失敗したとき（コンパイル失敗・Load 前）は false を返し、今の設定をそのまま残す
+	// ・影の描画（DrawShadow）は、カスタムシェーダーを使っていても今までと同じ
+	bool SetShader(std::shared_ptr<Shader> _shader, CustomShaderBase _base = CustomShaderBase::PBR);
 
 private:
 
@@ -364,13 +285,9 @@ private:
 	std::unique_ptr<PipelineState> PBRPipelineState = nullptr;
 	std::unique_ptr<PipelineState> PBRWireFramePipelineState = nullptr;
 
-	// ---- カスタムシェーダー ----
-	CustomShaderDesc customShaderDesc;                           // 登録した内容（ImGui 表示用）
-	std::shared_ptr<RootSignature> customRootSignature = nullptr; // base に合わせて Standard か PBR のものを共有する
-	std::unique_ptr<PipelineState> customPipelineState = nullptr;
-	bool useCustomShader = false;                                // 使うかどうか（既定は OFF）
-	std::vector<std::shared_ptr<ConstBuffer>> customConstant;    // カスタムシェーダー用の定数バッファ（フレームごとに1つ）
-	size_t customConstantSize = 0;                               // その型のサイズ（SetCustomConstant の型チェック用）
+	// ---- カスタムシェーダー（Shader / ShaderSupport）----
+	CustomShaderBase shaderBase = CustomShaderBase::PBR; // Standard / PBR のどちらのルートシグネチャで描画するか
+	ShaderPipelineParams GetShaderPipelineParams() const override;
 
 	std::vector <std::unique_ptr<IndexBuffer>> indexBuffer;
 
@@ -403,7 +320,6 @@ private:
 	Vector3 baseColor;
 
 	bool groundShadow = false;
-	BlendState currentBlendState = BlendState::NO_BLEND; // SetBlendMode で最後に選ばれたブレンド（カスタムシェーダーにも引き継ぐ）
 	DescriptorHandle* shadowMapHandle = nullptr;
 
 	NormalMapParam normalMapParam;

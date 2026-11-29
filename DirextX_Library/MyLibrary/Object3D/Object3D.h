@@ -1,12 +1,12 @@
 ﻿#pragma once
-#include "../ShaderStruct/ShaderStruct.h"
+#include "../Shader/Shader.h"
 #include "Object3DManager.h"
 
 class Camera3D;
 class ShadowCamera;
 class ShadowMap;
 
-class Object3D
+class Object3D : public ShaderSupport
 {
 public:
 

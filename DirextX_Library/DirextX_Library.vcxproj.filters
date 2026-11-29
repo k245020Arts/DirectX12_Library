@@ -211,6 +211,9 @@
     <Filter Include="MyLibrary\PostEffect\Vignette">
       <UniqueIdentifier>{f0f9b2e1-87e4-4149-b84a-fc0957fc6db1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MyLibrary\Shader">
+      <UniqueIdentifier>{b3b0899b-c90e-4a8a-b0d6-22b754452cf0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp">
@@ -449,6 +452,9 @@
     </ClCompile>
     <ClCompile Include="MyLibrary\PostEffect\Vignette\Vignette.cpp">
       <Filter>MyLibrary\PostEffect\Vignette</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Shader\Shader.cpp">
+      <Filter>MyLibrary\Shader</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -734,6 +740,9 @@
     <ClInclude Include="MyLibrary\PostEffect\Vignette\Vignette.h">
       <Filter>MyLibrary\PostEffect\Vignette</Filter>
     </ClInclude>
+    <ClInclude Include="MyLibrary\Shader\Shader.h">
+      <Filter>MyLibrary\Shader</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\2DBaseShader\Basic_VertexShader.hlsl">
@@ -804,6 +813,9 @@
     </FxCompile>
     <FxCompile Include="Shader\PostEffectBaseShader\Vignette\VignettePixelShader.hlsl">
       <Filter>Shader\PostEffectShader\Vignette</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\HellMetoPixelShader.hlsl">
+      <Filter>Shader</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>

@@ -153,7 +153,7 @@ void Triangle3D::Draw()
 
 	commandList->SetGraphicsRootSignature(rootSignature->Get()); // ルートシグネチャをセット
 	if (fillMode) {
-		commandList->SetPipelineState(pipelineState->GetPipelineState()); // パイプラインステートをセット
+		commandList->SetPipelineState(ResolveShaderPipeline(pipelineState.get())); // パイプラインステートをセット（カスタムシェーダーが有効ならそちら）
 	}
 	else {
 		commandList->SetPipelineState(wireFramePipelineState->GetPipelineState()); // パイプラインステートをセット
@@ -162,6 +162,9 @@ void Triangle3D::Draw()
 	commandList->SetDescriptorHeaps(1, DescriptorHeap::GetInstance()->GetHeap().GetAddressOf());
 
 	commandList->SetGraphicsRootConstantBufferView(0, constBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
+	if (fillMode) {
+		BindShaderConstants(commandList, currentIndex); // カスタムシェーダー用の b8
+	}
 	commandList->SetGraphicsRootDescriptorTable(1, descriptorHandle->handleGPU);
 	commandList->SetGraphicsRootConstantBufferView(2, lightConstBuffer[currentIndex]->GetAddress()); // 定数バッファをセット
 	if (shadowMapHandle != nullptr) {

@@ -17,6 +17,13 @@ class Texture2D;
 class FBXModel;
 class Capsule;
 class Billboard;
+class Shader;
+
+struct TTime
+{
+	float time;
+	float speed = 0.2f;
+};
 
 class Scene
 {
@@ -90,4 +97,7 @@ private:
 
 	FBXModel* pbrSphere;
 	FBXModel* hellMeto;
+
+
+	TTime shaderTime;
 };

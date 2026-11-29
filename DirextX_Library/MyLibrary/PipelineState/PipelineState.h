@@ -13,6 +13,11 @@ public:
 	PipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE _desc); // コンストラクタである程度の設定をする
 	bool IsSuccess(); // 生成に成功したかどうかを返す
 
+	// SetVS / SetPS のコンパイルが、どちらも成功したか。
+	// 片方だけ失敗しても Create() は成功することがある(例: PS が空でも D3D12 は PSO を作れる)ので、
+	// 外から差し込まれたシェーダーを使うときは IsSuccess() と一緒に確認すること
+	bool ShadersCompiled() const { return vsCompiled && psCompiled; }
+
 	void SetInputLayout(const D3D12_INPUT_LAYOUT_DESC& _layout); // 入力レイアウトを設定
 	void SetRootSignature(ID3D12RootSignature* _rootSignature); // ルートシグネチャを設定
 	void SetVS(std::wstring _filePath,std::string _entryPoint); // 頂点シェーダーを設定
@@ -42,6 +47,8 @@ public:
 
 private:
 	bool success = false; // 生成に成功したかどうか
+	bool vsCompiled = false; // SetVS が成功したか
+	bool psCompiled = false; // SetPS が成功したか
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = {}; // パイプラインステートの設定
 	ComPtr<ID3D12PipelineState> defalutPipelineState = nullptr; // パイプラインステート
 	ComPtr<ID3D12PipelineState> alphaPipelineState = nullptr; // パイプラインステート
