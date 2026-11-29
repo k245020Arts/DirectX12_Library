@@ -190,7 +190,7 @@ void RootSignature::SetModelRootSignature()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS;
 
 	// RootParameter
-	CD3DX12_ROOT_PARAMETER rootParam[11] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[12] = {};
 
 	// RootParameter 0 : b0 Transform
 	rootParam[0].InitAsConstantBufferView(0,0,D3D12_SHADER_VISIBILITY_ALL);
@@ -254,6 +254,7 @@ void RootSignature::SetModelRootSignature()
 
 	//RootParameter 9 : b6 Height
 	rootParam[10].InitAsConstantBufferView(6, 0, D3D12_SHADER_VISIBILITY_ALL);
+	rootParam[11].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0
 	D3D12_STATIC_SAMPLER_DESC samplerDescs[5] = {};
@@ -880,7 +881,7 @@ void RootSignature::SetPBRRootSignature()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS;
 
 	// RootParameter
-	CD3DX12_ROOT_PARAMETER rootParam[15] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[16] = {};
 
 	// RootParameter 0 : b0 Transform
 	rootParam[0].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL);
@@ -976,6 +977,8 @@ void RootSignature::SetPBRRootSignature()
 	aoRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
 	rootParam[14].InitAsDescriptorTable(1, &aoRange, D3D12_SHADER_VISIBILITY_ALL);
+
+	rootParam[15].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0
 	D3D12_STATIC_SAMPLER_DESC samplerDescs[5] = {};

@@ -313,6 +313,30 @@ void PostEffectCreater::EnableBloom(bool _enable)
     }
 }
 
+void PostEffectCreater::SetFogEffect(bool _enable)
+{
+    if (fog != nullptr)
+    {
+        fog->SetEnabled(_enable);
+    }
+}
+
+void PostEffectCreater::SetMotionBlur(bool _enable)
+{
+    if (motionBlur != nullptr)
+    {
+        motionBlur->SetEnabled(_enable);
+    }
+}
+
+void PostEffectCreater::SetVignette(bool _enable)
+{
+    if (vignette != nullptr)
+    {
+        vignette->SetEnabled(_enable);
+    }
+}
+
 void PostEffectCreater::EnableGaussainBlur(bool _enable)
 {
     if (gaussianBlur != nullptr)

@@ -19,6 +19,10 @@
 
 namespace fs = std::filesystem;
 namespace {
+	// カスタムシェーダー用の定数バッファ（b8）のルートパラメーター番号。RootSignature.cpp と合わせること
+	constexpr UINT kCustomCBVRootIndexStandard = 11; // SetModelRootSignature
+	constexpr UINT kCustomCBVRootIndexPBR = 15;      // SetPBRRootSignature
+
 	std::wstring ReplaceExtension(const std::wstring& origin, const char* ext)
 	{
 		fs::path p = origin.c_str();
@@ -28,16 +32,12 @@ namespace {
 	// VertexMapping と同じ式のワールド行列
 	Matrix MakeWorldMatrix(const Transform& t)
 	{
-		return Matrix::Scale(t.scale)
-			* Matrix::Rotation(t.rotation)
-			* Matrix::Translation(t.position);
+		return Matrix::Scale(t.scale) * Matrix::Rotation(t.rotation) * Matrix::Translation(t.position);
 	}
 
 	Vector3 ToModelLocal(const Matrix& world, const Vector3& worldPos)
 	{
-		const DirectX::XMVECTOR p = DirectX::XMVector3TransformCoord(
-			DirectX::XMLoadFloat3(&worldPos),
-			DirectX::XMMatrixInverse(nullptr, world));
+		const DirectX::XMVECTOR p = DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&worldPos),DirectX::XMMatrixInverse(nullptr, world));
 
 		DirectX::XMFLOAT3 out;
 		DirectX::XMStoreFloat3(&out, p);
@@ -200,6 +200,13 @@ void FBXModel::Update()
 
 void FBXModel::Draw()
 {
+	// カスタムシェーダーが登録済みで ON なら、描画モード（Standard / PBR）より優先する
+	if (IsCustomShaderEnabled())
+	{
+		DrawMeshes(customRootSignature.get(), customPipelineState.get(), customShaderDesc.base == CustomShaderBase::PBR, true);
+		return;
+	}
+
 	switch (renderingMode)
 	{
 	case RenderingMode::Standard:
@@ -216,52 +223,21 @@ void FBXModel::Draw()
 
 void FBXModel::StandardDraw()
 {
-	auto currentIndex = Engine::GetInstance()->CurrentBackBufferIndex();
-	auto commandList = Engine::GetInstance()->CommandList();
-
-	// メッシュの数だけインデックス分の描画を行う処理を回す
-	for (size_t i = 0; i < modelData.meshes.size(); i++)
-	{
-		auto vbView = vertexBuffer[i]->GetView(); // そのメッシュに対応する頂点バッファ
-		auto ibView = indexBuffer[i]->View(); // そのメッシュに対応する頂点バッファ
-		auto materialHeap = DescriptorHeap::GetInstance()->GetHeap().Get();
-
-		commandList->SetDescriptorHeaps(1, DescriptorHeap::GetInstance()->GetHeap().GetAddressOf());
-
-		commandList->SetGraphicsRootSignature(rootSignature->Get());
-		commandList->SetPipelineState(pipelineState->GetPipelineState());
-		commandList->SetGraphicsRootConstantBufferView(0, constantBufferPtr.matrixTransform[currentIndex]->GetAddress()); // 定数バッファをセット
-		commandList->SetGraphicsRootDescriptorTable(1, materialHandles[i].diffuseMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootConstantBufferView(2, constantBufferPtr.light[currentIndex]->GetAddress()); // 定数バッファをセット
-		commandList->SetGraphicsRootConstantBufferView(3, constantBufferPtr.bone[currentIndex]->GetAddress()); // 定数バッファをセット
-
-		if (shadowMapHandle != nullptr) {
-			commandList->SetGraphicsRootDescriptorTable(4, shadowMapHandle->handleGPU);
-		}
-
-		commandList->SetGraphicsRootDescriptorTable(5, materialHandles[i].normalMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootConstantBufferView(6, constantBufferPtr.normalMap[currentIndex]->GetAddress()); // 定数バッファをセット
-		commandList->SetGraphicsRootConstantBufferView(7, constantBufferPtr.specularMap[currentIndex]->GetAddress()); // 定数バッファをセット
-		commandList->SetGraphicsRootConstantBufferView(8, constantBufferPtr.bloom[currentIndex]->GetAddress()); // 定数バッファをセット
-		commandList->SetGraphicsRootDescriptorTable(9, materialHandles[i].heightMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootConstantBufferView(10, constantBufferPtr.heightMap[currentIndex]->GetAddress()); // そのメッシュに対応するディスクリプタテーブルをセット
-
-		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		commandList->IASetVertexBuffers(0, 1, &vbView);
-		commandList->IASetIndexBuffer(&ibView);
-
-		//地面影を描画する場合はインシタンシングを2にする。
-		if (groundShadow) {
-			commandList->DrawIndexedInstanced((UINT)modelData.meshes[i].Indices.size(), 2, 0, 0, 0); // インデックスの数分描画する
-		}
-		else {
-			commandList->DrawIndexedInstanced((UINT)modelData.meshes[i].Indices.size(), 1, 0, 0, 0); // インデックスの数分描画する
-		}
-	}
+	DrawMeshes(rootSignature.get(), pipelineState.get(), false);
 }
 
 void FBXModel::PBRDraw()
 {
+	DrawMeshes(PBRRootSignature.get(), PBRPipelineState.get(), true);
+}
+
+void FBXModel::DrawMeshes(RootSignature* _rootSignature, PipelineState* _pipelineState, bool _pbrBindings, bool _customConstants)
+{
+	if (_rootSignature == nullptr || _pipelineState == nullptr)
+	{
+		return;
+	}
+
 	auto currentIndex = Engine::GetInstance()->CurrentBackBufferIndex();
 	auto commandList = Engine::GetInstance()->CommandList();
 
@@ -270,12 +246,11 @@ void FBXModel::PBRDraw()
 	{
 		auto vbView = vertexBuffer[i]->GetView(); // そのメッシュに対応する頂点バッファ
 		auto ibView = indexBuffer[i]->View(); // そのメッシュに対応する頂点バッファ
-		auto materialHeap = DescriptorHeap::GetInstance()->GetHeap().Get();
 
 		commandList->SetDescriptorHeaps(1, DescriptorHeap::GetInstance()->GetHeap().GetAddressOf());
 
-		commandList->SetGraphicsRootSignature(PBRRootSignature->Get());
-		commandList->SetPipelineState(PBRPipelineState->GetPipelineState());
+		commandList->SetGraphicsRootSignature(_rootSignature->Get());
+		commandList->SetPipelineState(_pipelineState->GetPipelineState());
 		commandList->SetGraphicsRootConstantBufferView(0, constantBufferPtr.matrixTransform[currentIndex]->GetAddress()); // 定数バッファをセット
 		commandList->SetGraphicsRootDescriptorTable(1, materialHandles[i].diffuseMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
 		commandList->SetGraphicsRootConstantBufferView(2, constantBufferPtr.light[currentIndex]->GetAddress()); // 定数バッファをセット
@@ -291,10 +266,20 @@ void FBXModel::PBRDraw()
 		commandList->SetGraphicsRootConstantBufferView(8, constantBufferPtr.bloom[currentIndex]->GetAddress()); // 定数バッファをセット
 		commandList->SetGraphicsRootDescriptorTable(9, materialHandles[i].heightMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
 		commandList->SetGraphicsRootConstantBufferView(10, constantBufferPtr.heightMap[currentIndex]->GetAddress()); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootConstantBufferView(11, constantBufferPtr.PBRParam[currentIndex]->GetAddress()); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootDescriptorTable(12, materialHandles[i].metallicMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootDescriptorTable(13, materialHandles[i].roughnessMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
-		commandList->SetGraphicsRootDescriptorTable(14, materialHandles[i].aoMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
+
+		if (_pbrBindings)
+		{
+			commandList->SetGraphicsRootConstantBufferView(11, constantBufferPtr.PBRParam[currentIndex]->GetAddress()); // PBR 用の定数バッファ
+			commandList->SetGraphicsRootDescriptorTable(12, materialHandles[i].metallicMap->handleGPU);
+			commandList->SetGraphicsRootDescriptorTable(13, materialHandles[i].roughnessMap->handleGPU);
+			commandList->SetGraphicsRootDescriptorTable(14, materialHandles[i].aoMap->handleGPU);
+		}
+
+		// カスタムシェーダー用の定数バッファ（b8）。作っていなければ何も渡さない
+		if (_customConstants && currentIndex < customConstant.size() && customConstant[currentIndex])
+		{
+			commandList->SetGraphicsRootConstantBufferView(_pbrBindings ? kCustomCBVRootIndexPBR : kCustomCBVRootIndexStandard,customConstant[currentIndex]->GetAddress());
+		}
 
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->IASetVertexBuffers(0, 1, &vbView);
@@ -598,6 +583,85 @@ void FBXModel::SetPBRPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::
 	}
 }
 
+bool FBXModel::SetCustomShader(const CustomShaderDesc& _desc)
+{
+	// ルートシグネチャは Init（Load の中）で作られる。Load 前だと、どちらも空
+	if (rootSignature == nullptr || PBRRootSignature == nullptr)
+	{
+		OutputDebugStringW(L"SetCustomShader: 先に Load を呼んでください\n");
+		return false;
+	}
+
+	if (_desc.psFilePath.empty() || _desc.vsFilePath.empty())
+	{
+		OutputDebugStringW(L"SetCustomShader: シェーダーのファイルパスが空です\n");
+		return false;
+	}
+
+	std::shared_ptr<RootSignature> baseRootSignature =
+		(_desc.base == CustomShaderBase::PBR) ? PBRRootSignature : rootSignature;
+
+	// 通常のシェーダーと同じ設定（入力レイアウト・マルチレンダーターゲット）でパイプラインを作る
+	auto newPipeline = std::make_unique<PipelineState>(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
+	newPipeline->SetInputLayout(VertexSkinning3D::InputLayout);
+	newPipeline->SetRootSignature(baseRootSignature->Get());
+	newPipeline->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
+	newPipeline->SetVS(_desc.vsFilePath, _desc.vsEntryPoint);
+	newPipeline->SetPS(_desc.psFilePath, _desc.psEntryPoint);
+	newPipeline->SetRenderTargetFormats(SceneLayout::Formats, SceneLayout::Count);
+	newPipeline->SetExtraTargetOutput(true);
+	newPipeline->Create();
+
+	// コンパイルに失敗すると VS / PS が空のまま Create に入り、IsSuccess が false になる。
+	// その場合は今の設定（前のカスタムシェーダー or 通常のシェーダー）を変えない
+	if (!newPipeline->IsSuccess())
+	{
+		OutputDebugStringW((L"SetCustomShader: パイプラインの生成に失敗しました: " + _desc.psFilePath + L"\n").c_str());
+		return false;
+	}
+
+	// SetBlendMode で選ばれているブレンドを、新しいパイプラインにも引き継ぐ
+	if (pipelineState)
+	{
+		newPipeline->SetBlendMode(currentBlendState);
+	}
+
+	customShaderDesc = _desc;
+	customRootSignature = baseRootSignature;
+	customPipelineState = std::move(newPipeline);
+	return true;
+}
+
+bool FBXModel::SetCustomShader(const std::wstring& _psFilePath, const std::string& _psEntryPoint, CustomShaderBase _base)
+{
+	CustomShaderDesc desc;
+	desc.psFilePath = _psFilePath;
+	desc.psEntryPoint = _psEntryPoint;
+	desc.base = _base;
+	return SetCustomShader(desc);
+}
+
+void FBXModel::ClearCustomShader()
+{
+	useCustomShader = false;
+	customPipelineState.reset();
+	customRootSignature.reset();
+	customShaderDesc = CustomShaderDesc();
+}
+
+bool FBXModel::EnableCustomShader(bool _enable)
+{
+	if (_enable && !HasCustomShader())
+	{
+		OutputDebugStringW(L"EnableCustomShader: カスタムシェーダーが登録されていません（SetCustomShader を先に呼んでください）\n");
+		useCustomShader = false;
+		return false;
+	}
+
+	useCustomShader = _enable;
+	return true;
+}
+
 void FBXModel::SetShadowPipelineState()
 {
 	shadowRootSignature = RootSignature::GetSharedShadowDepth();
@@ -853,10 +917,39 @@ void FBXModel::ShaderParamSerializeImgui()
 
 		int mode = static_cast<int>(renderingMode);
 
+		// カスタムシェーダーを使っている間は、Standard / PBR の切り替えは効かないのでグレーアウトする
+		BeginDisabledIf(IsCustomShaderEnabled());
 		if (ImGui::Combo(u8"Rendering Mode",&mode,renderingModeItems,IM_ARRAYSIZE(renderingModeItems)))
 		{
 			renderingMode = static_cast<RenderingMode>(mode);
 		}
+		EndDisabledIf();
+
+		// ================= カスタムシェーダー =================
+		ImGui::Spacing();
+		ImGui::TextUnformatted(u8"カスタムシェーダー");
+		ImGui::Separator();
+
+		if (!HasCustomShader())
+		{
+			ImGui::TextDisabled(u8"登録されていません");
+			HelpTooltip(u8"コードで SetCustomShader() を呼ぶと、ここで ON / OFF を切り替えられるようになります");
+		}
+		else
+		{
+			bool customOn = useCustomShader;
+			if (ImGui::Checkbox(u8"カスタムシェーダーを使う##custom", &customOn))
+			{
+				EnableCustomShader(customOn);
+			}
+			HelpTooltip(u8"OFF にすると、上の Rendering Mode（Standard / PBR）のシェーダーで描画します");
+
+			ImGui::TextWrapped("VS: %s (%s)", WideToStringUTF8(customShaderDesc.vsFilePath.c_str()).c_str(), customShaderDesc.vsEntryPoint.c_str());
+			ImGui::TextWrapped("PS: %s (%s)", WideToStringUTF8(customShaderDesc.psFilePath.c_str()).c_str(), customShaderDesc.psEntryPoint.c_str());
+			ImGui::Text("Base: %s", customShaderDesc.base == CustomShaderBase::PBR ? "PBR" : "Standard");
+		}
+
+		ImGui::Spacing();
 
 		// ================= ノーマルマップ =================
 		ImGui::TextUnformatted(u8"ノーマルマップ");
@@ -1115,6 +1208,12 @@ void FBXModel::Detach()
 void FBXModel::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	currentBlendState = _blendState;
+
+	if (customPipelineState)
+	{
+		customPipelineState->SetBlendMode(_blendState);
+	}
 }
 
 void FBXModel::SetAlpha(float _alphaValue)

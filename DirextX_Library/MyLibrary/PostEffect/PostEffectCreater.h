@@ -26,6 +26,23 @@ public:
 	void EnableGaussainBlur(bool _enable);
 	void EnableDistortion(bool _enable);
 	void EnableBloom(bool _enable);
+	void SetFogEffect(bool _enable);
+	void SetMotionBlur(bool _enable);
+	void SetVignette(bool _enable);
+
+	// -----------------------------------------------------------------
+	// 他の cpp からポストエフェクトを操作するためのアクセサ
+	// 例: GetBloom()->SetIntensity(1.5f);
+	//     GetBloom()->SetEnabled(true);
+	// 戻り値は nullptr の可能性があるため、使用前にチェックすること。
+	// -----------------------------------------------------------------
+	BloomEffect* GetBloom() const { return bloom; }
+	GaussianBlur* GetGaussianBlur() const { return gaussianBlur; }
+	DistortionPostEffect* GetDistortion() const { return distortion; }
+	FogEffect* GetFog() const { return fog; }
+	MotionBlur* GetMotionBlur() const { return motionBlur; }
+	Vignette* GetVignette() const { return vignette; }
+	PostEffectPipeline* GetPipeline() const { return postEffectPipeline.get(); }
 
 private:
 
