@@ -1,8 +1,9 @@
 #include "DescriptorHeap.h"
 #include "../Texture/TextureLoader.h"
 #include "../Engine/Engine.h"
+#include "../Extension/Extension.h"
 
-const UINT HANDLE_MAX = 512;
+const UINT HANDLE_MAX = 4096;
 
 DescriptorHeap::DescriptorHeap()
 {
@@ -37,38 +38,16 @@ ComPtr<ID3D12DescriptorHeap> DescriptorHeap::GetHeap()
 
 DescriptorHandle* DescriptorHeap::Register(TextureLoader* texture,const std::string& _path)
 {
-	auto count = m_pHandles.size();
-	if (HANDLE_MAX <= count)
-	{
-		return nullptr;
-	}
-
-	DescriptorHandle* pHandle = new DescriptorHandle();
-
-	auto handleCPU = m_pHeap->GetCPUDescriptorHandleForHeapStart(); // ディスクリプタヒープの最初のアドレス
-	handleCPU.ptr += m_IncrementSize * count; // 最初のアドレスからcount番目が今回追加されたリソースのハンドル
-
-	auto handleGPU = m_pHeap->GetGPUDescriptorHandleForHeapStart(); // ディスクリプタヒープの最初のアドレス
-	handleGPU.ptr += m_IncrementSize * count; // 最初のアドレスからcount番目が今回追加されたリソースのハンドル
-
-	pHandle->handleCPU = handleCPU;
-	pHandle->handleGPU = handleGPU;
-
-	auto device = Engine::GetInstance()->Device();
-	auto textureData = texture->Get(_path);
-	if (textureData == nullptr) {
-		assert(false && "適切なパスがないです");
-	}
-	auto resource = textureData->texture.Get();
-	auto desc = texture->ViewDesc(_path);
-	device->CreateShaderResourceView(resource, &desc, pHandle->handleCPU); // シェーダーリソースビュー作成
-
-	m_pHandles.push_back(pHandle);
-	return pHandle; // ハンドルを返す
+	return Register(texture, GetWideString(_path));
 }
 
 DescriptorHandle* DescriptorHeap::Register(TextureLoader* texture, const std::wstring& _path)
 {
+	if (descriptorHandleCache.find(_path) != descriptorHandleCache.end())
+	{
+		return descriptorHandleCache[_path];
+	}
+
 	auto count = m_pHandles.size();
 	if (HANDLE_MAX <= count)
 	{
@@ -96,6 +75,7 @@ DescriptorHandle* DescriptorHeap::Register(TextureLoader* texture, const std::ws
 	device->CreateShaderResourceView(resource, &desc, pHandle->handleCPU); // シェーダーリソースビュー作成
 
 	m_pHandles.push_back(pHandle);
+	descriptorHandleCache.emplace(_path, pHandle);
 	return pHandle; // ハンドルを返す
 }
 

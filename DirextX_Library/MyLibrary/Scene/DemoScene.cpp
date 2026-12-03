@@ -49,12 +49,13 @@ DemoScene::DemoScene()
 
 	grassShader = Shader::Create(L"Shader/Grass/GrassVertexShader.hlsl", "main", L"Shader/Grass/GrassPixelShader.hlsl", "main");
 
-	const int XNUM = 5;
-	const int ZNUM = 5;
+	const int XNUM = 10;
+	const int ZNUM = 10;
 	for (int i = 0; i < XNUM; i++)
 	{
 		for (int j = 0; j < ZNUM; j++)
 		{
+			DeltaTime::GetInstance()->TimeMeasurementStart();
 			auto model = new FBXModel();
 			model->Load("data/DemoScene/1_Grass.fbx", false, true);
 
@@ -62,9 +63,10 @@ DemoScene::DemoScene()
 			model->EnableShader(true);
 			model->SetColor(GREEN);
 
-			model->GetTransform().position = Vector3(i * 70.0f, 20.0f, j * 70.0f);
+			model->GetTransform().position = Vector3(i * 70.0f - 300.0f, 20.0f, j * 70.0f - 300.0f);
 			model->SetGroundShadow(true);
 			grassModel.emplace_back(model);
+			DeltaTime::GetInstance()->TimeMeasurementFinish("‘ƒ‚ƒfƒ‹" + std::to_string(i * XNUM + j) + "ƒ[ƒhŠ®—¹");
 		}
 	}
 	grassShader->SetFloat("hitTime", -10000.0f);

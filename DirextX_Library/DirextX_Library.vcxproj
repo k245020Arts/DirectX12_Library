@@ -162,6 +162,8 @@
     <ClCompile Include="MyLibrary\Billboard\Billboard.cpp" />
     <ClCompile Include="MyLibrary\Camera3D\Camera3D.cpp" />
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBuffer.cpp" />
+    <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPage.cpp" />
+    <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPool.cpp" />
     <ClCompile Include="MyLibrary\DescriptorHeap\DescriptorHeap.cpp" />
     <ClCompile Include="MyLibrary\DirectX12Imgui\DirectX12Imgui.cpp" />
     <ClCompile Include="MyLibrary\Engine\Engine.cpp" />
@@ -178,6 +180,7 @@
     <ClCompile Include="MyLibrary\Object2D\Object2DManager.cpp" />
     <ClCompile Include="MyLibrary\Object3D\Object3DManager.cpp" />
     <ClCompile Include="MyLibrary\PipelineState\PipelineState.cpp" />
+    <ClCompile Include="MyLibrary\PipelineState\PipelineStateManager.cpp" />
     <ClCompile Include="MyLibrary\PostEffect\Bloom\BloomEffect.cpp" />
     <ClCompile Include="MyLibrary\PostEffect\Copy\CopyEffect.cpp" />
     <ClCompile Include="MyLibrary\PostEffect\Fog\FogEffect.cpp" />
@@ -201,6 +204,7 @@
     <ClCompile Include="MyLibrary\Primitives\Triangle\TriangularPrism.cpp" />
     <ClCompile Include="MyLibrary\RenderTarget\MultiRenderTarget.cpp" />
     <ClCompile Include="MyLibrary\RootSignature\RootSignature.cpp" />
+    <ClCompile Include="MyLibrary\RootSignature\RootSignatureManager.cpp" />
     <ClCompile Include="MyLibrary\Scene\DemoScene.cpp" />
     <ClCompile Include="MyLibrary\Scene\Scene.cpp" />
     <ClCompile Include="MyLibrary\ShaderStruct\ShaderStruct.cpp" />
@@ -248,6 +252,8 @@
     <ClInclude Include="MyLibrary\Camera3D\Camera3D.h" />
     <ClInclude Include="MyLibrary\Comptr.h" />
     <ClInclude Include="MyLibrary\ConstBuffer\ConstBuffer.h" />
+    <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPage.h" />
+    <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPool.h" />
     <ClInclude Include="MyLibrary\DescriptorHeap\DescriptorHeap.h" />
     <ClInclude Include="MyLibrary\DirectX12Imgui\DirectX12Imgui.h" />
     <ClInclude Include="MyLibrary\Easing\Easing.h" />
@@ -272,6 +278,7 @@
     <ClInclude Include="MyLibrary\Object3D\Object3D.h" />
     <ClInclude Include="MyLibrary\Object3D\Object3DManager.h" />
     <ClInclude Include="MyLibrary\PipelineState\PipelineState.h" />
+    <ClInclude Include="MyLibrary\PipelineState\PipelineStateManager.h" />
     <ClInclude Include="MyLibrary\PostEffect\Bloom\BloomEffect.h" />
     <ClInclude Include="MyLibrary\PostEffect\Copy\CopyEffect.h" />
     <ClInclude Include="MyLibrary\PostEffect\Fog\FogEffect.h" />
@@ -298,6 +305,7 @@
     <ClInclude Include="MyLibrary\RenderTarget\RenderTarget.h" />
     <ClInclude Include="MyLibrary\RenderTarget\SceneLayout.h" />
     <ClInclude Include="MyLibrary\RootSignature\RootSignature.h" />
+    <ClInclude Include="MyLibrary\RootSignature\RootSignatureManager.h" />
     <ClInclude Include="MyLibrary\Scene\DemoScene.h" />
     <ClInclude Include="MyLibrary\Scene\Scene.h" />
     <ClInclude Include="MyLibrary\ShaderStruct\ShaderStruct.h" />

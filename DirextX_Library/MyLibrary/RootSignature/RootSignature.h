@@ -26,11 +26,10 @@ public:
 
 	///-------------------------------------------------------------------
 
-	// ---- 全モデルで共有するルートシグネチャ(最初の1回だけ作り、以降は同じものを返す) ----
-	// PSO のキャッシュは、ここで作ったルートシグネチャを使うものだけが対象になる
-	static bool IsShared(const ID3D12RootSignature* _rootSignature); // キャッシュに登録されたものか
-	static void ClearShared(); // キャッシュを破棄する。デバイスを解放する前に1回呼ぶこと
-	
+	// ---- 全モデルで共有するルートシグネチャ ----
+	// 同じ中身のルートシグネチャを使いまわす処理は RootSignatureManager が行う
+	// (登録済みかの確認は IsShared、破棄は Clear。どちらも RootSignatureManager 側)
+
 	// 互換用(FBXModel が使っている)。呼ぶたびに RootSignature は作るが、実体は共有される
 	static std::shared_ptr<RootSignature> GetSharedModel();
 	static std::shared_ptr<RootSignature> GetSharedPBR();

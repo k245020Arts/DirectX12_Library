@@ -465,6 +465,18 @@
     <ClCompile Include="MyLibrary\Scene\DemoScene.cpp">
       <Filter>MyLibrary\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="MyLibrary\PipelineState\PipelineStateManager.cpp">
+      <Filter>MyLibrary\PipelineState</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\RootSignature\RootSignatureManager.cpp">
+      <Filter>MyLibrary\RootSignature</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPage.cpp">
+      <Filter>MyLibrary\ConstBuffer</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPool.cpp">
+      <Filter>MyLibrary\ConstBuffer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MyLibrary\assimp\AssimpLoader.h">
@@ -754,6 +766,18 @@
     </ClInclude>
     <ClInclude Include="MyLibrary\Scene\DemoScene.h">
       <Filter>MyLibrary\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\PipelineState\PipelineStateManager.h">
+      <Filter>MyLibrary\PipelineState</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\RootSignature\RootSignatureManager.h">
+      <Filter>MyLibrary\RootSignature</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPage.h">
+      <Filter>MyLibrary\ConstBuffer</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPool.h">
+      <Filter>MyLibrary\ConstBuffer</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -22,6 +22,9 @@
 #include "../PostEffect/PostEffectCreater.h"
 #include "../Shadow/ShadowMapCreater.h"
 #include "../Light/Light.h"
+#include "../PipelineState/PipelineStateManager.h"
+#include "../RootSignature/RootSignatureManager.h"
+#include "../ConstBuffer/ConstBufferPool.h"
 
 Application::Application()
 {
@@ -106,6 +109,9 @@ void Application::ApplicationRelease()
 	ShadowMapCreater::Destroy();
 	Light::Destroy();
 	RenderPassManager::GetInstance()->Destroy();
+	PipelineStateManager::Destroy();
+	RootSignatureManager::Destroy();
+	ConstBufferPool::Destroy();
 	Engine::GetInstance()->Destroy();
 	TextureLoader::GetInstance()->Destroy();
 	Object2DManager::GetInstance()->Destroy();

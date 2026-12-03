@@ -35,5 +35,7 @@ private:
 	std::vector<UINT> m_FreeIndices;
 	std::vector<bool> m_Used;
 
+	std::unordered_map<std::wstring, DescriptorHandle*> descriptorHandleCache;
+
 	friend class SingletonBase<DescriptorHeap>;
 };
