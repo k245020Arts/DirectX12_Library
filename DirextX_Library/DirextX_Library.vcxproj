@@ -201,6 +201,7 @@
     <ClCompile Include="MyLibrary\Primitives\Triangle\TriangularPrism.cpp" />
     <ClCompile Include="MyLibrary\RenderTarget\MultiRenderTarget.cpp" />
     <ClCompile Include="MyLibrary\RootSignature\RootSignature.cpp" />
+    <ClCompile Include="MyLibrary\Scene\DemoScene.cpp" />
     <ClCompile Include="MyLibrary\Scene\Scene.cpp" />
     <ClCompile Include="MyLibrary\ShaderStruct\ShaderStruct.cpp" />
     <ClCompile Include="MyLibrary\Shader\Shader.cpp" />
@@ -297,6 +298,7 @@
     <ClInclude Include="MyLibrary\RenderTarget\RenderTarget.h" />
     <ClInclude Include="MyLibrary\RenderTarget\SceneLayout.h" />
     <ClInclude Include="MyLibrary\RootSignature\RootSignature.h" />
+    <ClInclude Include="MyLibrary\Scene\DemoScene.h" />
     <ClInclude Include="MyLibrary\Scene\Scene.h" />
     <ClInclude Include="MyLibrary\ShaderStruct\ShaderStruct.h" />
     <ClInclude Include="MyLibrary\Shader\Shader.h" />
@@ -439,6 +441,22 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Shader\Grass\GrassPixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\Grass\GrassVertexShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Shader\HellMetoPixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -546,6 +564,12 @@
     <None Include="ImGui\imgui_bezier_math.inl" />
     <None Include="ImGui\imgui_extra_math.inl" />
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli" />
+    <None Include="Shader\Helper\ColorUtil.hlsli" />
+    <None Include="Shader\Helper\MainTexture.hlsli" />
+    <None Include="Shader\Helper\Noise.hlsli" />
+    <None Include="Shader\Helper\SceneOutput.hlsli" />
+    <None Include="Shader\Helper\ShaderHelper.hlsli" />
+    <None Include="Shader\Helper\UVUtil.hlsli" />
     <None Include="Shader\Light\Light.hlsli" />
     <None Include="Shader\Shadow\ShadowSample.hlsli" />
   </ItemGroup>

@@ -7,6 +7,7 @@
 #include <memory>
 #endif // _DEBUG
 #include "Scene/Scene.h"
+#include "Scene/DemoScene.h"
 #include "Object2D/Object2DManager.h"
 #include "Time/DeltaTime.h"
 #include "Texture/TextureLoader.h"
@@ -77,7 +78,9 @@ void Main::Run()
 
 	Application::GetInstance()->ApplicationInit(window); //‰Šú‰»ˆ—
 
-	std::unique_ptr<Scene> scene = std::make_unique<Scene>();
+	//std::unique_ptr<Scene> scene = std::make_unique<Scene>();
+	std::unique_ptr<DemoScene> scene = std::make_unique<DemoScene>();
+	
 	while (true)
 	{
 		if (!window.ProcessMessage() || InputManager::GetInstance()->GetKeyInputDown(KeyCode::Escape)) {

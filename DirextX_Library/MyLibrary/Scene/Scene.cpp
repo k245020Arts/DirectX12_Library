@@ -198,7 +198,10 @@ Scene::Scene()
 	hellMetoShader = Shader::Create(L"Shader/HellMetoPixelShader.hlsl","main");
 	hellMeto->SetShader(hellMetoShader);
 	hellMeto->EnableShader(true);
-	hellMetoShader->CreateConstantBuffer<TTime>();
+	//hellMetoShader->CreateConstantBuffer<TTime>();
+
+	hellMetoShader->SetFloat("time", 0.5f);
+	hellMetoShader->SetFloat("speed", 0.1f);
 	
 	model->SetShader(hellMetoShader);
 	model->EnableShader(true);
@@ -358,7 +361,7 @@ void Scene::Update()
 	{
 		
 	}
-
+	hellMetoShader->DrawImgui("speed");
 	ImGui::End();
 
 	model->SetIKTarget(legIK, Vector3(targetIK[0], targetIK[1], targetIK[2]), weight);
@@ -512,8 +515,11 @@ void Scene::Update()
 #endif
 
 	shaderTime.time += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
-	hellMetoShader->SetConstant(shaderTime);
+	//hellMetoShader->SetConstant(shaderTime);
 
+	hellMetoShader->SetFloat("time", shaderTime.time);
+	//hellMetoShader->SetFloat("speed", shaderTime.speed);
+	
 	MoveCamera();
 
 	/*bool rightPut = static_cast<float>(InputManager::GetInstance()->GetMouseInput(MouseCode::Right));

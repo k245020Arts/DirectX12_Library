@@ -208,7 +208,7 @@ public:
 	// ・_base は、シェーダーを Standard / PBR のどちらのレジスタの並びで書いたか
 	// ・失敗したとき（コンパイル失敗・Load 前）は false を返し、今の設定をそのまま残す
 	// ・影の描画（DrawShadow）は、カスタムシェーダーを使っていても今までと同じ
-	bool SetShader(std::shared_ptr<Shader> _shader, CustomShaderBase _base = CustomShaderBase::PBR);
+	bool SetShader(std::shared_ptr<Shader> _shader, CustomShaderBase _base = CustomShaderBase::Standard);
 
 private:
 

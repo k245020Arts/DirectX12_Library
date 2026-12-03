@@ -214,6 +214,12 @@
     <Filter Include="MyLibrary\Shader">
       <UniqueIdentifier>{b3b0899b-c90e-4a8a-b0d6-22b754452cf0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Shader\Helper">
+      <UniqueIdentifier>{11350dec-3fbe-4c3a-9396-73cd1af402bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\Grass">
+      <UniqueIdentifier>{f14dd429-b3bf-4acb-b649-b5b580f8c4c1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp">
@@ -455,6 +461,9 @@
     </ClCompile>
     <ClCompile Include="MyLibrary\Shader\Shader.cpp">
       <Filter>MyLibrary\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Scene\DemoScene.cpp">
+      <Filter>MyLibrary\Scene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -743,6 +752,9 @@
     <ClInclude Include="MyLibrary\Shader\Shader.h">
       <Filter>MyLibrary\Shader</Filter>
     </ClInclude>
+    <ClInclude Include="MyLibrary\Scene\DemoScene.h">
+      <Filter>MyLibrary\Scene</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\2DBaseShader\Basic_VertexShader.hlsl">
@@ -817,6 +829,12 @@
     <FxCompile Include="Shader\HellMetoPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\Grass\GrassVertexShader.hlsl">
+      <Filter>Shader\Grass</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\Grass\GrassPixelShader.hlsl">
+      <Filter>Shader\Grass</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli">
@@ -833,6 +851,24 @@
     </None>
     <None Include="Shader\Light\Light.hlsli">
       <Filter>Shader\Light</Filter>
+    </None>
+    <None Include="Shader\Helper\ColorUtil.hlsli">
+      <Filter>Shader\Helper</Filter>
+    </None>
+    <None Include="Shader\Helper\Noise.hlsli">
+      <Filter>Shader\Helper</Filter>
+    </None>
+    <None Include="Shader\Helper\SceneOutput.hlsli">
+      <Filter>Shader\Helper</Filter>
+    </None>
+    <None Include="Shader\Helper\ShaderHelper.hlsli">
+      <Filter>Shader\Helper</Filter>
+    </None>
+    <None Include="Shader\Helper\UVUtil.hlsli">
+      <Filter>Shader\Helper</Filter>
+    </None>
+    <None Include="Shader\Helper\MainTexture.hlsli">
+      <Filter>Shader\Helper</Filter>
     </None>
   </ItemGroup>
   <ItemGroup Label="Filters">

@@ -1,9 +1,6 @@
-#include "../2DBaseShader/BasicShaderHeader.hlsli"
+#include "../Helper/ShaderHelper.hlsli"
 #include "../Light/Light.hlsli"
 #include "../Shadow/ShadowSample.hlsli"
-
-SamplerState smp : register(s0); // サンプラー
-Texture2D _MainTex : register(t0); // テクスチャ
 
 SamplerState shadowSampler : register(s1);
 
@@ -41,7 +38,7 @@ ScenePSOutput BasicPS_3D(VSOutput input) : SV_TARGET
         }
     }
 
-    float4 color = _MainTex.Sample(smp, input.uv) * input.color;
+    float4 color = SampleMain(input.uv) * input.color;
 
     // 画像の透明な部分は描画しない
     clip(color.a - 0.001f);

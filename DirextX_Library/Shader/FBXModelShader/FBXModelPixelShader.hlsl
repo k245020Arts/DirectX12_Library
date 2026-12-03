@@ -1,9 +1,6 @@
-#include "../2DBaseShader/BasicShaderHeader.hlsli"
+#include "../Helper/ShaderHelper.hlsli"
 #include "../Light/Light.hlsli"
 #include "../Shadow/ShadowSample.hlsli"
-
-SamplerState smp : register(s0); // サンプラー
-Texture2D _MainTex : register(t0); // テクスチャ
 
 SamplerState shadowSampler : register(s1);
 
@@ -77,18 +74,18 @@ ScenePSOutput BasicPS_FBX(VSOutput input) : SV_TARGET
         }
     }
 
-    float4 color = _MainTex.Sample(smp, input.uv) * input.color;
+    float4 color = SampleMain(input.uv) * input.color;
 
     // 画像の透明な部分は描画しない
     clip(color.a - 0.001f);
 
-    float shadowColor = CalculateShadow(input.shadowPosition, 0.001f); // 今の値のまま
-    float shadowFactor = lerp(0.3f, 1.0f, shadowColor);
+    //float shadowColor = CalculateShadow(input.shadowPosition, 0.001f); // 今の値のまま
+    //float shadowFactor = lerp(0.3f, 1.0f, shadowColor);
 
     // 全てのライトを合成(影はディレクショナルライトと環境光にだけ掛ける)
-    float3 finalRGB = color.rgb * (diffuseLight * shadowFactor + diffuseLightNoShadow);
+    float3 finalRGB = color.rgb * (diffuseLight + diffuseLightNoShadow);
 
-    float3 specularSum = specularLight * shadowColor + specularLightNoShadow;
+    float3 specularSum = specularLight  + specularLightNoShadow;
     finalRGB += specularSum * specularColor.rgb * specularStrength * enableSpecular;
     
     output.color = float4(finalRGB, color.a);

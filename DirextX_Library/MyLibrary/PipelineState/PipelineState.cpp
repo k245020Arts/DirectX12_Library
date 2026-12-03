@@ -20,7 +20,7 @@ namespace
 	std::mutex shaderCacheMutex;
 	std::unordered_map<std::wstring, ComPtr<ID3D10Blob>> shaderCache;
 
-	bool CompileShaderCached(const std::wstring& _path, const std::string& _entry, const char* _target, ComPtr<ID3D10Blob>& _outBlob, ComPtr<ID3D10Blob>& _errorBlob, HRESULT _outHr)
+	bool CompileShaderCached(const std::wstring& _path, const std::string& _entry, const char* _target, ComPtr<ID3D10Blob>& _outBlob, ComPtr<ID3D10Blob>& _errorBlob, HRESULT& _outHr)
 	{
 		std::wstring key = _path;
 		key += L'|';
@@ -286,6 +286,27 @@ void PipelineState::SetInputLayout(const D3D12_INPUT_LAYOUT_DESC& layout)
 void PipelineState::SetRootSignature(ID3D12RootSignature* rootSignature)
 {
 	desc.pRootSignature = rootSignature;
+}
+
+bool PipelineState::CompileShader(const std::wstring& _path, const std::string& _entry, const char* _target, ComPtr<ID3D10Blob>& _outBlob, std::string* _outError)
+{
+	HRESULT hr = S_OK;
+	ComPtr<ID3D10Blob> errorBlob;
+	const bool compiled = CompileShaderCached(_path, _entry, _target, _outBlob, errorBlob, hr);
+
+	if (!compiled && _outError)
+	{
+		if (errorBlob)
+		{
+			_outError->assign(static_cast<const char*>(errorBlob->GetBufferPointer()), errorBlob->GetBufferSize());
+		}
+		else
+		{
+			// ファイルが見つからないときなどは、HLSL のエラー内容がない
+			*_outError = "hr=0x" + std::to_string(static_cast<unsigned long>(hr));
+		}
+	}
+	return compiled;
 }
 
 void PipelineState::SetVS(std::wstring filePath, std::string _entryPoint)

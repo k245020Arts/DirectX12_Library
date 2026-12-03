@@ -18,6 +18,10 @@ public:
 	// 外から差し込まれたシェーダーを使うときは IsSuccess() と一緒に確認すること
 	bool ShadersCompiled() const { return vsCompiled && psCompiled; }
 
+	// シェーダーをコンパイルする。結果は SetVS / SetPS と同じキャッシュに入る（同じ指定なら二度コンパイルしない）。
+	// 失敗したときは false。_outError に、行番号つきのエラー内容が入る
+	static bool CompileShader(const std::wstring& _path, const std::string& _entry, const char* _target, ComPtr<ID3D10Blob>& _outBlob, std::string* _outError = nullptr);
+
 	void SetInputLayout(const D3D12_INPUT_LAYOUT_DESC& _layout); // 入力レイアウトを設定
 	void SetRootSignature(ID3D12RootSignature* _rootSignature); // ルートシグネチャを設定
 	void SetVS(std::wstring _filePath,std::string _entryPoint); // 頂点シェーダーを設定

@@ -1,0 +1,278 @@
+#include "DemoScene.h"
+#include "../Primitives/Triangle/Triangle.h"
+#include "../Primitives/Box/Box2D.h"
+#include "../Primitives/CIcle/Cicle2D.h"
+#include "../Primitives/Pixel/Pixel.h"
+#include "../Primitives/Line/Line2D.h"
+#include "../Primitives/Star/Star2D.h"
+#include "../Texture/Texture2D.h"
+#include "../Time/DeltaTime.h"
+#include "../DirectX12Imgui/DirectX12Imgui.h"
+#include "../FBXModel/FBXModel.h"
+#include "../Primitives/Box/Box3D.h"
+#include"../Primitives/CIcle/Sphere3D.h"
+#include "../Primitives/Line/Line3D.h"
+#include "../Primitives/Triangle/Triangle3D.h"
+#include "../Primitives/Triangle/TriangularPrism.h"
+#include "../Primitives/Cylinder/Cylinder.h"
+#include "../Primitives/Capsule/Capsule.h"
+#include "../Camera3D/Camera3D.h"
+#include "../Billboard/Billboard.h"
+#include "../Input/InputManager.h"
+#include <algorithm>
+#include "../Animator/Animator.h"
+#include "../Shadow/ShadowMapCreater.h"
+
+DemoScene::DemoScene()
+{
+	plane = new FBXModel();
+	plane->Load("data/planeNormal3.fbx");
+	//plane->Load("data/DemoScene/Maps_1_Show.fbx");
+	plane->GetTransform().position = Vector3(0.f, 0.f, 0.f);
+	plane->GetTransform().rotation = Vector3(0.0f, 0.f, 0.f);
+	plane->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
+	plane->SetColor(WHITE);
+	plane->EnableToSpecularMap(false);
+
+	ShadowMapCreater::GetInstance()->SetUseShadowMap(true, 2048, 2048);
+	ShadowMapCreater::GetInstance()->SetFollowCamera(true);
+
+	player = new FBXModel();
+
+	player->Load(L"data/Walking.fbx", false, true);
+
+
+	player->LoadAnimation(L"data/Idle.fbx");
+	player->LoadAnimation(L"data/Fast Run.fbx");
+
+	player->PlayAnimation(2, true);
+
+	grassShader = Shader::Create(L"Shader/Grass/GrassVertexShader.hlsl", "main", L"Shader/Grass/GrassPixelShader.hlsl", "main");
+
+	const int XNUM = 5;
+	const int ZNUM = 5;
+	for (int i = 0; i < XNUM; i++)
+	{
+		for (int j = 0; j < ZNUM; j++)
+		{
+			auto model = new FBXModel();
+			model->Load("data/DemoScene/1_Grass.fbx", false, true);
+
+			model->SetShader(grassShader);
+			model->EnableShader(true);
+			model->SetColor(GREEN);
+
+			model->GetTransform().position = Vector3(i * 70.0f, 20.0f, j * 70.0f);
+			model->SetGroundShadow(true);
+			grassModel.emplace_back(model);
+		}
+	}
+	grassShader->SetFloat("hitTime", -10000.0f);
+	grassShader->SetFloat("hitRadius", grassCollisionDistance);
+	grassShader->SetFloat("hitStrength", 100.0f);
+}
+
+DemoScene::~DemoScene()
+{
+
+}
+
+void DemoScene::Update()
+{
+	Matrix matrix = Matrix::Rotation(player->GetTransform().rotation);
+
+	bool isMove = false;
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::W)) {
+		isMove = true;
+		player->GetTransform().position += matrix.TransformDirection(Vector3(0.0f, 0.0f, 2.0f + speedUP));
+	}
+
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::A)) {
+		isMove = true;
+		player->GetTransform().position += matrix.TransformDirection(Vector3(-2.0f - speedUP, 0.0f, 0.0f));
+	}
+
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::S)) {
+		isMove = true;
+		player->GetTransform().position += matrix.TransformDirection(Vector3(0.0f, 0.0f, -2.0f - speedUP));
+	}
+
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::D)) {
+		isMove = true;
+		player->GetTransform().position += matrix.TransformDirection(Vector3(2.0f + speedUP, 0.0f, 0.0f));
+	}
+
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::Left)) {
+		player->GetTransform().rotation.y += -0.02f;
+	}
+
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::Right)) {
+		player->GetTransform().rotation.y += 0.02f;
+	}
+
+	if (isMove) {
+		if (InputManager::GetInstance()->GetKeyInput(KeyCode::Shift)) {
+			player->PlayAnimation(2, true, 0.2f);
+		}
+		else {
+			player->PlayAnimation(0, true, 0.2f);
+		}
+	}
+	else {
+		player->PlayAnimation(1, true, 0.2f);
+	}
+
+	if (InputManager::GetInstance()->GetKeyInput(KeyCode::Shift)) {
+		speedUP = 2.0f;
+	}
+	else {
+		speedUP = 0.0f;
+	}
+	// 時間更新
+	grassTime += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
+
+	// 風の時間は常時更新
+	grassShader->SetFloat("grassTime", grassTime);
+
+	// プレイヤー座標
+	auto& playerPosition = player->GetTransform().position;
+
+	// 草との接触判定
+	bool touchingGrass = false;
+
+	for (auto* grass : grassModel)
+	{
+		auto& grassPosition = grass->GetTransform().position;
+
+		float dx = playerPosition.x - grassPosition.x;
+		float dz = playerPosition.z - grassPosition.z;
+
+		float distanceSq = dx * dx + dz * dz;
+
+		if (distanceSq < grassCollisionDistance * grassCollisionDistance)
+		{
+			touchingGrass = true;
+			break;
+		}
+	}
+
+	// 接触時にシェーダーへ情報を送信
+	if (touchingGrass)
+	{
+		grassHitTime = grassTime;
+
+		grassShader->SetFloat("hitTime", grassHitTime);
+
+		grassShader->SetFloat4("playerPosition",playerPosition.x,playerPosition.y,playerPosition.z,0.0f);
+	}
+
+	isTouchingGrass = touchingGrass;
+
+	MoveCamera();
+}
+
+void DemoScene::Draw()
+{
+
+}
+
+void DemoScene::MoveCamera()
+{
+	auto* camera = Camera3D::GetInstance();
+	auto* input = InputManager::GetInstance();
+
+	Vector3 camPos = camera->GetPosition();
+	Vector3 target = camera->GetTarget();
+
+	// カメラから注視点までの距離
+	Vector3 toTarget = target - camPos;
+	float distance = toTarget.Size();
+
+	// 距離が0だと方向を計算できないため補正
+	distance = (std::max)(distance, 0.1f);
+
+	// マウスホイールでズーム
+	float wheel = static_cast<float>(input->GetMouseWheelDelta());
+
+	// WM_MOUSEWHEEL の値が120単位の場合
+	wheel /= 60.0f;
+
+	const float zoomSpeed = 10.0f;
+
+	if (wheel != 0.0f)
+	{
+		Vector3 forward = toTarget.Normalize();
+
+		// 注視点に向かって移動
+		camPos += forward * (wheel * zoomSpeed);
+
+		// 注視点を通り越さないように距離を制限
+		Vector3 remaining = target - camPos;
+		float newDistance = remaining.Size();
+
+		if (newDistance < 0.1f)
+		{
+			camPos = target - forward * 0.1f;
+		}
+
+		distance = (target - camPos).Size();
+	}
+
+	// 右ボタン：注視点を中心に回転
+	if (input->GetMouseInput(MouseCode::Right))
+	{
+		Vector2 mouseDelta =
+			input->GetMouseDeltaPosition();
+
+		const float rotateSpeed = 0.01f;
+
+		cameraYaw += mouseDelta.x * rotateSpeed;
+		cameraPitch -= mouseDelta.y * rotateSpeed;
+
+		// 真上・真下での反転を防ぐ
+		constexpr float LIMIT =
+			DirectX::XM_PIDIV2 - 0.01f;
+
+		cameraPitch = std::clamp(
+			cameraPitch, -LIMIT, LIMIT
+		);
+	}
+
+	// 最新のYaw・Pitchから前方向を再計算
+	Vector3 forward;
+	forward.x = std::sin(cameraYaw) * std::cos(cameraPitch);
+	forward.y = std::sin(cameraPitch);
+	forward.z = std::cos(cameraYaw) * std::cos(cameraPitch);
+
+	forward = forward.Normalize();
+
+	// 中ボタン：カメラと注視点を一緒に平行移動
+	if (input->GetMouseInput(MouseCode::Middle))
+	{
+		Vector2 mouseDelta = input->GetMouseDeltaPosition();
+
+		// カメラの右方向
+		Vector3 right(std::cos(cameraYaw), 0.0f, -std::sin(cameraYaw));
+
+		// カメラの上方向
+		Vector3 up(-std::sin(cameraYaw) * std::sin(cameraPitch), std::cos(cameraPitch), -std::cos(cameraYaw) * std::sin(cameraPitch));
+
+		const float panSpeed = distance * 0.002f;
+
+		Vector3 pan = right * (-mouseDelta.x * panSpeed) + up * (mouseDelta.y * panSpeed);
+
+		camPos += pan;
+		target += pan;
+	}
+
+	// 注視点を中心にカメラ位置を再計算
+	// 回転中は注視点までの距離を維持する
+	if (input->GetMouseInput(MouseCode::Right))
+	{
+		camPos = target - forward * distance;
+	}
+
+	camera->SetPosition(camPos);
+	camera->SetTarget(target);
+
+}

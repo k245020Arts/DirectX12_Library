@@ -1,7 +1,11 @@
 ﻿#pragma once
 #include <memory>
 #include <string>
+#include <cstdint>
+#include <cstring>
 #include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include "../ShaderStruct/ShaderStruct.h"
 #include "../ConstBuffer/ConstBuffer.h"
@@ -20,13 +24,29 @@ class PipelineState;
 //    box->EnableShader(false);        // 通常のシェーダーに戻す
 //
 //  【頂点シェーダー】 省略すると、その形状の通常の頂点シェーダーを使う。
-//  【定数バッファ】 自分の構造体を HLSL の register(b8) に渡せる。
+//  【定数バッファ】 HLSL の register(b8) の cbuffer を、変数の名前で渡せる。C++側の構造体は要らない。
 //
-//    struct ToonParam { Vector3 shadeColor; float threshold; };
-//    shader->CreateConstantBuffer<ToonParam>({ Vector3(0.2f, 0.2f, 0.4f), 0.5f });
-//    shader->SetConstant(toonParam);   // 毎フレーム呼んでよい
+//    // HLSL（PS。VS でも使うなら、VS にも同じ定義を書く）
+//    cbuffer Param : register(b8) { float dissolve; float3 edgeColor; bool useNoise; };
 //
-//    cbuffer ToonParam : register(b8) { float3 shadeColor; float threshold; };
+//    // C++（Shader::Create の時点で b8 を読み取り、そのサイズで定数バッファを自動で作る）
+//    shader->SetFloat("dissolve", 0.5f);
+//    shader->SetFloat3("edgeColor", 1.0f, 0.5f, 0.0f);
+//    shader->SetBool("useNoise", true);
+//    shader->DrawImgui("Dissolve");   // 自分の ImGui ウィンドウの中で呼ぶと、スライダーなどを自動で出す
+// 
+//   構造体で渡したいときは、従来どおり CreateConstantBuffer<T> / SetConstant<T> も使える
+//   （この場合、名前指定は使えなくなる）
+//	  struct ConstantBuffer{ int test; float test2; };
+//	  ConstantBuffer constatnBuffer = ConstantBuffer();
+//	  shader->CreateConstantBuffer<ConstantBuffer>();
+//	  shader->SetConstantBuffer<T>(constantBuffer);
+//
+//   ・パディングを気にしなくてよい（位置はシェーダーから読み取る）
+//   ・名前や型が合わないときは false を返し、Output ウィンドウに（1回だけ）理由を出す
+//   ・使えるのは float / int / uint / bool と、そのベクトル。配列・構造体・行列は SetRaw で直接書く
+//   ・HLSL で使っていない変数は、ImGui に出さない
+//
 //
 //  【形状ごとの違い】 レジスタの並びは、その形状の通常のシェーダーと同じ。b8 だけが全形状で共通。
 //    2D (Box2D, Cicle2D, Line2D, Pixel, Star2D, Triangle) : b0 変換行列
@@ -54,10 +74,37 @@ struct ShaderDesc
 	std::string  psEntryPoint = "main";
 };
 
+// b8 の cbuffer にある変数の型
+enum class ShaderVarType
+{
+	Float,
+	Int,
+	UInt,
+	Bool,
+	Unsupported // 配列・構造体など。SetRaw でだけ書ける
+};
+
+// b8 の cbuffer の変数1つぶんの情報（シェーダーから読み取ったもの）
+struct ShaderVariable
+{
+	std::string name;
+	UINT offset = 0;                        // cbuffer の中の位置（バイト）
+	UINT size = 0;
+	ShaderVarType type = ShaderVarType::Unsupported;
+	UINT rows = 0;                          // float は 1x1、float3 は 1x3、float4x4 は 4x4
+	UINT columns = 0;
+	bool used = false;                      // シェーダーの中で実際に使われているか
+	bool hasRange = false;                  // ImGui のスライダーの範囲（SetRange で指定）
+	float rangeMin = 0.0f;
+	float rangeMax = 1.0f;
+};
+
 class Shader
 {
 public:
-	explicit Shader(const ShaderDesc& _desc) : desc(_desc) {}
+	// ここで PS（と、指定があれば VS）をコンパイルして、b8 の cbuffer の中身を読み取る。
+	// b8 があれば、そのサイズで定数バッファも自動で作る（Engine の初期化の後に呼ぶこと）
+	explicit Shader(const ShaderDesc& _desc);
 
 	// PS だけ指定（VS は、形状ごとの通常のものを使う）
 	static std::shared_ptr<Shader> Create(const std::wstring& _psFilePath, const std::string& _psEntryPoint = "main");
@@ -68,51 +115,77 @@ public:
 
 	const ShaderDesc& GetDesc() const { return desc; }
 
+	// PS のコンパイルに成功したか（失敗したときは、Output ウィンドウにエラー内容が出る）
+	bool IsValid() const { return valid; }
+
 	// このシェーダーを「使えるか」の全体スイッチ。false にすると、これを登録している全ての形状が通常のシェーダーに戻る
 	// （登録や各形状の EnableShader の設定は、そのまま残る）
 	void SetEnabled(bool _enabled) { enabled = _enabled; }
 	bool IsEnabled() const { return enabled; }
 
-	// ---- 定数バッファ（HLSL では register(b8)）----
-	// 型 T を変えて作り直すと、前のバッファは破棄される
+	// ---- b8 の変数を、名前で渡す ----
+	// 成功したら true。名前がない・型が合わないときは false（Output ウィンドウに1回だけ理由を出す）
+	bool SetFloat(const std::string& _name, float _v);
+	bool SetFloat2(const std::string& _name, float _x, float _y);
+	bool SetFloat3(const std::string& _name, float _x, float _y, float _z);
+	bool SetFloat4(const std::string& _name, float _x, float _y, float _z, float _w);
+	bool SetInt(const std::string& _name, int _v);
+	bool SetUInt(const std::string& _name, unsigned int _v);
+	bool SetBool(const std::string& _name, bool _v);
+
+	// x / y / z / w を持つ型（Vector3 や XMFLOAT3 など）をそのまま渡せる
+	template<typename V> bool SetFloat2(const std::string& _name, const V& _v) { return SetFloat2(_name, _v.x, _v.y); }
+	template<typename V> bool SetFloat3(const std::string& _name, const V& _v) { return SetFloat3(_name, _v.x, _v.y, _v.z); }
+	template<typename V> bool SetFloat4(const std::string& _name, const V& _v) { return SetFloat4(_name, _v.x, _v.y, _v.z, _v.w); }
+
+	// 配列・構造体・行列など、上で書けないものを、バイト列で直接書く（変数のサイズ以内）
+	bool SetRaw(const std::string& _name, const void* _data, size_t _size);
+
+	// 今の値を読む（SetXxx で書いた値、または HLSL に書いた初期値）
+	bool GetFloat(const std::string& _name, float& _out) const;
+	bool GetFloats(const std::string& _name, float* _out, UINT _count) const; // float2 / 3 / 4 用
+	bool GetInt(const std::string& _name, int& _out) const;
+	bool GetBool(const std::string& _name, bool& _out) const;
+
+	bool HasVariable(const std::string& _name) const { return nameToIndex.count(_name) != 0; }
+	const std::vector<ShaderVariable>& GetVariables() const { return variables; }
+
+	// DrawImgui のスライダーの範囲（float / int の変数）。指定しないと、float はドラッグ操作になる
+	void SetRange(const std::string& _name, float _min, float _max);
+
+	// 自分の ImGui ウィンドウ（ImGui::Begin と End の間）の中で呼ぶ。b8 の変数を、型に合わせた部品で出す。
+	// 名前に "color" を含む float3 / float4 は、カラーピッカーになる
+	void DrawImgui(const char* _label = nullptr);
+
+	// ---- 構造体で渡す（名前指定を使わない場合）----
+	// 型 T を変えて作り直すと、前のバッファは破棄され、名前指定は使えなくなる
 	template<typename T>
 	bool CreateConstantBuffer(const T& _initial = T{})
 	{
 		static_assert(std::is_trivially_copyable<T>::value, "定数バッファに使う型は、単純な値だけで作ること");
 
-		std::vector<std::shared_ptr<ConstBuffer>> buffers(FRAME_BUFFER_COUNT);
-		for (auto& cb : buffers)
+		if (!AllocateConstantBuffer(sizeof(T), &_initial, sizeof(T)))
 		{
-			cb = std::make_shared<ConstBuffer>(sizeof(T));
-			if (!cb->IsValid())
-			{
-				OutputDebugStringW(L"Shader: 定数バッファの生成に失敗\n");
-				return false; // 今までのバッファはそのまま残す
-			}
-			*cb->GetPtr<T>() = _initial;
+			return false; // 今までのバッファはそのまま残す
 		}
-
-		constant = std::move(buffers);
-		constantSize = sizeof(T);
+		variables.clear();
+		nameToIndex.clear();
 		return true;
 	}
 
 	// 値を更新する。全フレーム分に書くので、描画中のフレームとぶつからない。
-	// CreateConstantBuffer で作った型と、サイズが違う型を渡すと失敗する（false）
+	// バッファの先頭から sizeof(T) バイトを書く。バッファより大きい型を渡すと失敗する（false）
 	template<typename T>
 	bool SetConstant(const T& _value)
 	{
 		static_assert(std::is_trivially_copyable<T>::value, "定数バッファに使う型は、単純な値だけで作ること");
 
-		if (constant.empty() || sizeof(T) != constantSize)
+		if (constant.empty() || sizeof(T) > constantSize)
 		{
-			OutputDebugStringW(L"Shader::SetConstant: バッファが未作成か、型のサイズが違います\n");
+			OutputDebugStringW(L"Shader::SetConstant: バッファが未作成か、型が大きすぎます\n");
 			return false;
 		}
-		for (auto& cb : constant)
-		{
-			*cb->GetPtr<T>() = _value;
-		}
+		WriteBytes(0, &_value, sizeof(T));
 		return true;
 	}
 
@@ -120,6 +193,9 @@ public:
 	{
 		constant.clear();
 		constantSize = 0;
+		shadow.clear();
+		variables.clear();
+		nameToIndex.clear();
 	}
 
 	bool HasConstantBuffer() const { return !constant.empty(); }
@@ -132,10 +208,23 @@ public:
 	}
 
 private:
+	void Reflect();
+	bool AllocateConstantBuffer(size_t _size, const void* _initial, size_t _initialSize);
+	void WriteBytes(UINT _offset, const void* _data, size_t _size);
+	const ShaderVariable* Find(const std::string& _name) const;
+	bool SetNumeric(const std::string& _name, ShaderVarType _type, UINT _columns, const void* _data);
+	bool GetNumeric(const std::string& _name, ShaderVarType _type, UINT _columns, void* _out) const;
+	void WarnOnce(const std::string& _name, const wchar_t* _message) const;
+
 	ShaderDesc desc;
+	bool valid = false;
 	bool enabled = true;
 	std::vector<std::shared_ptr<ConstBuffer>> constant;
 	size_t constantSize = 0;
+	std::vector<uint8_t> shadow;                          // 今の値の写し（GetXxx と ImGui 用）
+	std::vector<ShaderVariable> variables;
+	std::unordered_map<std::string, size_t> nameToIndex;
+	mutable std::unordered_set<std::string> warned;       // 同じ警告を何度も出さないため
 };
 
 // 形状が、Shader のパイプラインを作るために教える情報
@@ -154,7 +243,8 @@ struct ShaderPipelineParams
 };
 
 // ============================================================================
-//  ShaderSupport : Shader を使える形状が継承する（Polygon2D / Polygon3D / Texture2D / Billboard / FBXModel）
+//  ShaderSupport : Object2D / Object3D の基底。Shader を使える形状が GetShaderPipelineParams を override する
+//                  （Polygon2D / Polygon3D / Texture2D / Billboard / FBXModel）
 // ============================================================================
 class ShaderSupport
 {
@@ -181,8 +271,9 @@ protected:
 	ShaderSupport();
 	~ShaderSupport();
 
-	// 形状ごとに、パイプラインを作るための情報を返す
-	virtual ShaderPipelineParams GetShaderPipelineParams() const = 0;
+	// 形状ごとに、パイプラインを作るための情報を返す。
+	// Shader に対応する形状は override する。しない形状は rootSignature が nullptr のままなので、SetShader は false を返す
+	virtual ShaderPipelineParams GetShaderPipelineParams() const { return ShaderPipelineParams(); }
 
 	// 描画で使うパイプライン。Shader が有効ならそれ、そうでなければ _normal
 	ID3D12PipelineState* ResolveShaderPipeline(PipelineState* _normal) const;
