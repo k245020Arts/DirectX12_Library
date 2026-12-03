@@ -169,6 +169,7 @@
     <ClCompile Include="MyLibrary\Engine\Engine.cpp" />
     <ClCompile Include="MyLibrary\Extension\Extension.cpp" />
     <ClCompile Include="MyLibrary\FBXModel\FBXModel.cpp" />
+    <ClCompile Include="MyLibrary\FrustumCulling\FrustumCulling.cpp" />
     <ClCompile Include="MyLibrary\IndexBuffer\IndexBuffer.cpp" />
     <ClCompile Include="MyLibrary\Input\InputManager.cpp" />
     <ClCompile Include="MyLibrary\Input\Key\KeyInput.cpp" />
@@ -260,6 +261,7 @@
     <ClInclude Include="MyLibrary\Engine\Engine.h" />
     <ClInclude Include="MyLibrary\Extension\Extension.h" />
     <ClInclude Include="MyLibrary\FBXModel\FBXModel.h" />
+    <ClInclude Include="MyLibrary\FrustumCulling\FrustumCulling.h" />
     <ClInclude Include="MyLibrary\Helper\Helper.h" />
     <ClInclude Include="MyLibrary\Helper\Matrix\MatrixHelper.h" />
     <ClInclude Include="MyLibrary\Helper\Vector\VectorHelper.h" />

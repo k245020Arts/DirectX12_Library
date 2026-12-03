@@ -213,9 +213,7 @@ public:
         // 位置ベクトルを変換（平行移動の影響あり）
         VectorHelper::Vector3 TransformPoint(const VectorHelper::Vector3& point) const
         {
-            DirectX::XMVECTOR v = DirectX::XMVectorSet(
-                point.x, point.y, point.z, 1.0f
-            );
+            DirectX::XMVECTOR v = DirectX::XMVectorSet(point.x, point.y, point.z, 1.0f);
 
             v = DirectX::XMVector3TransformCoord(v, *this);
 
@@ -228,8 +226,7 @@ public:
         }
 
         // 方向ベクトルを変換（平行移動の影響なし）
-        VectorHelper::Vector3 TransformDirection(
-            const VectorHelper::Vector3& direction) const
+        VectorHelper::Vector3 TransformDirection(const VectorHelper::Vector3& direction) const
         {
             DirectX::XMVECTOR v = DirectX::XMVectorSet(
                 direction.x, direction.y, direction.z, 0.0f

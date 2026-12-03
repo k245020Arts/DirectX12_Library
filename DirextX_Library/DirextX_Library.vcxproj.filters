@@ -220,6 +220,9 @@
     <Filter Include="Shader\Grass">
       <UniqueIdentifier>{f14dd429-b3bf-4acb-b649-b5b580f8c4c1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MyLibrary\FrustumCulling">
+      <UniqueIdentifier>{282b5836-c0e0-4cad-b2ff-d724f1162007}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp">
@@ -476,6 +479,9 @@
     </ClCompile>
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPool.cpp">
       <Filter>MyLibrary\ConstBuffer</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\FrustumCulling\FrustumCulling.cpp">
+      <Filter>MyLibrary\FrustumCulling</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -778,6 +784,9 @@
     </ClInclude>
     <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPool.h">
       <Filter>MyLibrary\ConstBuffer</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\FrustumCulling\FrustumCulling.h">
+      <Filter>MyLibrary\FrustumCulling</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
