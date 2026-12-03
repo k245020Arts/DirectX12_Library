@@ -202,9 +202,6 @@ Scene::Scene()
 
 	hellMetoShader->SetFloat("time", 0.5f);
 	hellMetoShader->SetFloat("speed", 0.1f);
-	
-	model->SetShader(hellMetoShader);
-	model->EnableShader(true);
 
 	hellMeto->GetTransform().position = Vector3(200.0f, 200.0f, -200.0f);
 
@@ -597,25 +594,25 @@ void Scene::Update()
 
 #ifdef IMGUI
 
-	// デモウィンドウの表示フラグ（static変数で状態を保持）
-	static bool show_demo_window = false;
+	//// デモウィンドウの表示フラグ（static変数で状態を保持）
+	//static bool show_demo_window = false;
 
-	// 1. フラグがtrueの場合のみ、公式のデモウィンドウを表示
-	// 引数にアドレスを渡すことで、ウィンドウ右上か右下の「×」ボタンを押したときに自動でフラグがfalseになります
-	if (show_demo_window)
-	{
-		ImGui::ShowDemoWindow(&show_demo_window);
-	}
+	//// 1. フラグがtrueの場合のみ、公式のデモウィンドウを表示
+	//// 引数にアドレスを渡すことで、ウィンドウ右上か右下の「×」ボタンを押したときに自動でフラグがfalseになります
+	//if (show_demo_window)
+	//{
+	//	ImGui::ShowDemoWindow(&show_demo_window);
+	//}
 
-	// 2. 自作のコントロール用ウィンドウ（デモの開閉テスト用）
-	ImGui::Begin("Control Panel"); // ウィンドウの開始
+	//// 2. 自作のコントロール用ウィンドウ（デモの開閉テスト用）
+	//ImGui::Begin("Control Panel"); // ウィンドウの開始
 
-	ImGui::Text("Dear ImGui Demo Controller");
+	//ImGui::Text("Dear ImGui Demo Controller");
 
-	// チェックボックスでデモウィンドウの表示/非表示を切り替え
-	ImGui::Checkbox("Show ImGui Demo Window", &show_demo_window);
+	//// チェックボックスでデモウィンドウの表示/非表示を切り替え
+	//ImGui::Checkbox("Show ImGui Demo Window", &show_demo_window);
 
-	ImGui::End(); // ウィンドウの終了
+	//ImGui::End(); // ウィンドウの終了
 #endif // IMGUI
 
 	//lightRotation += 0.1f;

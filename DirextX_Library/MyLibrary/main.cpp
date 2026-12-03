@@ -49,7 +49,12 @@ int WINAPI WinMain(HINSTANCE,HINSTANCE,LPSTR,int)
 	return true;
 }
 
+#ifdef _DEBUG
+
 #define UseConsole
+
+#endif // _DEBUG
+
 
 typedef Size ScreenSize;
 
@@ -78,8 +83,8 @@ void Main::Run()
 
 	Application::GetInstance()->ApplicationInit(window); //‰Šú‰»ˆ—
 
-	//std::unique_ptr<Scene> scene = std::make_unique<Scene>();
-	std::unique_ptr<DemoScene> scene = std::make_unique<DemoScene>();
+	std::unique_ptr<Scene> scene = std::make_unique<Scene>();
+	//std::unique_ptr<DemoScene> scene = std::make_unique<DemoScene>();
 	
 	while (true)
 	{
