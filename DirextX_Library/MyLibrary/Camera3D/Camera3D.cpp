@@ -75,7 +75,7 @@ void Camera3D::SetFov(float _fav)
 void Camera3D::SetNearFar(float _near, float _far)
 {
 	//¬‚³‚¢•û‚ğnear‰“‚¢•û‚ğfar‚É‚·‚é
-	nearFar.cameraToNear = max(_near, _far); 
+	nearFar.cameraToNear = min(_near, _far); 
 	nearFar.cameraToFar = max(_near, _far);
 }
 

@@ -209,6 +209,7 @@ void Polygon3D::Init(const std::vector<Vertex>& _vertices, const std::vector<uin
 		OutputDebugStringW(L"ルートシグネチャの生成に失敗\n");
 	}
 	SetShadowPipelineState();
+	CalculateBoundingBox();
 	uvRect = { 0.0f,0.0f,1.0f,1.0f };
 }
 
@@ -327,6 +328,40 @@ void Polygon3D::VertexMapping(const Camera3D* _camera)
 		LightBufferData l = Light::GetInstance()->GetLightBufferData();
 		*light = l;
 	}
+
+	// ワールド空間のAABBを初期化
+	worldBoundingBox.min.x = FLT_MAX;
+	worldBoundingBox.min.y = FLT_MAX;
+	worldBoundingBox.min.z = FLT_MAX;
+
+	worldBoundingBox.max.x = -FLT_MAX;
+	worldBoundingBox.max.y = -FLT_MAX;
+	worldBoundingBox.max.z = -FLT_MAX;
+
+	Vector3 corners[8] =
+	{
+		Vector3(boundingBox.min.x, boundingBox.min.y, boundingBox.min.z),
+		Vector3(boundingBox.max.x, boundingBox.min.y, boundingBox.min.z),
+		Vector3(boundingBox.min.x, boundingBox.max.y, boundingBox.min.z),
+		Vector3(boundingBox.max.x, boundingBox.max.y, boundingBox.min.z),
+		Vector3(boundingBox.min.x, boundingBox.min.y, boundingBox.max.z),
+		Vector3(boundingBox.max.x, boundingBox.min.y, boundingBox.max.z),
+		Vector3(boundingBox.min.x, boundingBox.max.y, boundingBox.max.z),
+		Vector3(boundingBox.max.x, boundingBox.max.y, boundingBox.max.z)
+	};
+
+	for (int i = 0; i < 8; i++)
+	{
+		corners[i] = world.TransformPoint(corners[i]);
+
+		worldBoundingBox.min.x = min(worldBoundingBox.min.x, corners[i].x);
+		worldBoundingBox.min.y = min(worldBoundingBox.min.y, corners[i].y);
+		worldBoundingBox.min.z = min(worldBoundingBox.min.z, corners[i].z);
+
+		worldBoundingBox.max.x = max(worldBoundingBox.max.x, corners[i].x);
+		worldBoundingBox.max.y = max(worldBoundingBox.max.y, corners[i].y);
+		worldBoundingBox.max.z = max(worldBoundingBox.max.z, corners[i].z);
+	}
 }
 
 void Polygon3D::SetBlendMode(BlendState _blendState)
@@ -359,6 +394,24 @@ void Polygon3D::SetAlpha(float _alphaValue)
 	}
 
 	vertexBuffer->BufferMapping(vertices.data());
+}
+
+void Polygon3D::CalculateBoundingBox()
+{
+	for (UINT i = 0; i < polygonSize; i++)
+	{
+		Vector3 pos = vertices[i].position;
+
+		// 最小値
+		boundingBox.min.x = min(boundingBox.min.x, pos.x);
+		boundingBox.min.y = min(boundingBox.min.y, pos.y);
+		boundingBox.min.z = min(boundingBox.min.z, pos.z);
+
+		// 最大値
+		boundingBox.max.x = max(boundingBox.max.x, pos.x);
+		boundingBox.max.y = max(boundingBox.max.y, pos.y);
+		boundingBox.max.z = max(boundingBox.max.z, pos.z);
+	}
 }
 
 void Polygon3D::SetFill(bool _fill)

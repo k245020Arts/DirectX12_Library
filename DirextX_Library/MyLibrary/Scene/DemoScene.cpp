@@ -49,8 +49,8 @@ DemoScene::DemoScene()
 
 	grassShader = Shader::Create(L"Shader/Grass/GrassVertexShader.hlsl", "main", L"Shader/Grass/GrassPixelShader.hlsl", "main");
 
-	const int XNUM = 10;
-	const int ZNUM = 10;
+	const int XNUM = 20;
+	const int ZNUM = 20;
 	for (int i = 0; i < XNUM; i++)
 	{
 		for (int j = 0; j < ZNUM; j++)

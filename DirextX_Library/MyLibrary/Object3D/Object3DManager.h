@@ -1,10 +1,12 @@
 ﻿#pragma once
 #include "../SingleTon/SingletonBase.h"
 #include <list>
+#include <memory>
 
 class Object3D;
 class ShadowCamera;
 class ShadowMap;
+class FrustumCulling;
 
 class Object3DManager : public SingletonBase<Object3DManager>
 {
@@ -22,6 +24,7 @@ private:
 	std::list<Object3D*>* objects;
 	bool needSortDraw;
 	Object3D* running;
+	std::unique_ptr<FrustumCulling> frustumCulling;
 
 	friend class SingletonBase<Object3DManager>;
 

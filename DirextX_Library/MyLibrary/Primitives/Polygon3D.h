@@ -31,6 +31,7 @@ public:
 	void SetAlpha(float _alphaValue);
 	void SetGroundShadow(bool _groundShadow) { groundShadow = _groundShadow; }
 
+	void CalculateBoundingBox() override;
 
 protected:
 

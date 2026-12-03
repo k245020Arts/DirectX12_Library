@@ -432,11 +432,12 @@ void FBXModel::Init()
 			OutputDebugStringW(L"頂点バッファの生成に失敗\n");
 		}
 
+		polygonSize += (UINT)modelData.meshes[i].Vertices.size();
 		vertexBuffer.emplace_back(pVB);
 	}
 
 	useIndex = false;
-	polygonSize = (UINT)vertices.size();
+	
 
 	// メッシュの数だけインデックスバッファを用意する
 	indexBuffer.reserve(modelData.meshes.size());
@@ -544,6 +545,7 @@ void FBXModel::Init()
 	}
 
 	SetShadowPipelineState();
+	CalculateBoundingBox();
 }
 
 void FBXModel::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
@@ -596,6 +598,29 @@ bool FBXModel::SetShader(std::shared_ptr<Shader> _shader, CustomShaderBase _base
 		return false;
 	}
 	return true;
+}
+
+void FBXModel::CalculateBoundingBox()
+{
+	for (size_t i = 0; i < modelData.meshes.size(); i++)
+	{
+		for (size_t j = 0; j < modelData.meshes[i].Vertices.size(); j++)
+		{
+			Vector3 pos = modelData.meshes[i].Vertices[j].position;
+
+			// 最小値
+			boundingBox.min.x = std::min(boundingBox.min.x, pos.x);
+			boundingBox.min.y = std::min(boundingBox.min.y, pos.y);
+			boundingBox.min.z = std::min(boundingBox.min.z, pos.z);
+
+			// 最大値
+			boundingBox.max.x = std::max(boundingBox.max.x, pos.x);
+			boundingBox.max.y = std::max(boundingBox.max.y, pos.y);
+			boundingBox.max.z = std::max(boundingBox.max.z, pos.z);
+		}
+		
+	}
+	
 }
 
 ShaderPipelineParams FBXModel::GetShaderPipelineParams() const
@@ -745,6 +770,40 @@ void FBXModel::VertexMapping(const Camera3D* _camera)
 
 		auto pbr = constantBufferPtr.PBRParam[i]->GetPtr<PBRMaterialParam>();
 		*pbr = PBRParam;
+	}
+
+	// ワールド空間のAABBを初期化
+	worldBoundingBox.min.x = FLT_MAX;
+	worldBoundingBox.min.y = FLT_MAX;
+	worldBoundingBox.min.z = FLT_MAX;
+
+	worldBoundingBox.max.x = -FLT_MAX;
+	worldBoundingBox.max.y = -FLT_MAX;
+	worldBoundingBox.max.z = -FLT_MAX;
+
+	Vector3 corners[8] =
+	{
+		Vector3(boundingBox.min.x, boundingBox.min.y, boundingBox.min.z),
+		Vector3(boundingBox.max.x, boundingBox.min.y, boundingBox.min.z),
+		Vector3(boundingBox.min.x, boundingBox.max.y, boundingBox.min.z),
+		Vector3(boundingBox.max.x, boundingBox.max.y, boundingBox.min.z),
+		Vector3(boundingBox.min.x, boundingBox.min.y, boundingBox.max.z),
+		Vector3(boundingBox.max.x, boundingBox.min.y, boundingBox.max.z),
+		Vector3(boundingBox.min.x, boundingBox.max.y, boundingBox.max.z),
+		Vector3(boundingBox.max.x, boundingBox.max.y, boundingBox.max.z)
+	};
+
+	for (int i = 0; i < 8; i++)
+	{
+		corners[i] = world.TransformPoint(corners[i]);
+
+		worldBoundingBox.min.x = std::min(worldBoundingBox.min.x, corners[i].x);
+		worldBoundingBox.min.y = std::min(worldBoundingBox.min.y, corners[i].y);
+		worldBoundingBox.min.z = std::min(worldBoundingBox.min.z, corners[i].z);
+
+		worldBoundingBox.max.x = std::max(worldBoundingBox.max.x, corners[i].x);
+		worldBoundingBox.max.y = std::max(worldBoundingBox.max.y, corners[i].y);
+		worldBoundingBox.max.z = std::max(worldBoundingBox.max.z, corners[i].z);
 	}
 }
 

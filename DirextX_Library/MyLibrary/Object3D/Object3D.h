@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "../Shader/Shader.h"
 #include "Object3DManager.h"
+#include "../FrustumCulling/FrustumCulling.h"
 
 class Camera3D;
 class ShadowCamera;
@@ -29,6 +30,11 @@ public:
     std::string GetTag() { return tag;; }
     void SetTag(std::string& _tag) { tag = _tag; }
 
+    inline FrustumCulling::BoundingBox& GetLocalBoundingBox() { return boundingBox; }
+    inline FrustumCulling::BoundingBox& GetWorldBoundingBox() { return worldBoundingBox; }
+
+    virtual void CalculateBoundingBox() = 0;
+
 protected:
     Transform transform;
 
@@ -45,6 +51,9 @@ protected:
     friend class Object3DManager;
 
     std::string tag;
+
+    FrustumCulling::BoundingBox boundingBox;
+    FrustumCulling::BoundingBox worldBoundingBox;
 
 private:
     bool isDestory;

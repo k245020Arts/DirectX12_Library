@@ -5,6 +5,7 @@
 #include "../Shadow/ShadowMap.h"
 #include "../Shadow/ShadowMapCreater.h"
 #include "../../ImGui/imgui.h"
+#include "../FrustumCulling/FrustumCulling.h"
 
 Object3DManager::Object3DManager()
 {
@@ -12,6 +13,7 @@ Object3DManager::Object3DManager()
 	objects->clear();
 	needSortDraw = false;
 	running = nullptr;
+	frustumCulling = std::make_unique<FrustumCulling>();
 }
 
 Object3DManager::~Object3DManager()
@@ -33,6 +35,9 @@ Object3DManager::~Object3DManager()
 void Object3DManager::Update()
 {
 	Camera3D::GetInstance()->Update(); //3D描画で使うカメラの更新
+	//フラスタムカリング用の処理
+	frustumCulling->FrustumPlanes();
+	frustumCulling->FrustumCorners();
 	// ウィンドウは1回だけ開き、各オブジェクトの項目をその中に並べる
 	ImGui::Begin("ShaderEdit");
 	for (auto itr = objects->begin(); itr != objects->end(); itr++)
@@ -83,11 +88,16 @@ void Object3DManager::Draw()
 		objects->sort([](Object3D* a, Object3D* b) {return a->GetDrawOrder() > b->GetDrawOrder(); });
 		needSortDraw = false;
 	}
+	
 	for (Object3D* obj : *objects)
 	{
 		if (obj == nullptr || obj->IsDestory())
 			continue;
+		if (!frustumCulling->isBoxInFrustum(obj->GetWorldBoundingBox()))
+			continue;
+
 		obj->Draw();
+		
 	}
 }
 

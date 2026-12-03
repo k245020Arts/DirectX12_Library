@@ -83,8 +83,8 @@ void Main::Run()
 
 	Application::GetInstance()->ApplicationInit(window); //‰Šú‰»ˆ—
 
-	std::unique_ptr<Scene> scene = std::make_unique<Scene>();
-	//std::unique_ptr<DemoScene> scene = std::make_unique<DemoScene>();
+	//std::unique_ptr<Scene> scene = std::make_unique<Scene>();
+	std::unique_ptr<DemoScene> scene = std::make_unique<DemoScene>();
 	
 	while (true)
 	{

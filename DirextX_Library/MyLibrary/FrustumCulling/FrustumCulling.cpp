@@ -12,7 +12,7 @@ void FrustumCulling::FrustumPlanes()
 {
 	Matrix vpMatrix = Camera3D::GetInstance()->GetViewMatrix() * Camera3D::GetInstance()->GetProjectionMatrix();
 
-	vpMatrix.Transpose();
+	vpMatrix = vpMatrix.Transpose();
 
 	Vector4 vRight;
 	DirectX::XMStoreFloat4(&vRight, vpMatrix.r[0]);
@@ -34,25 +34,37 @@ void FrustumCulling::FrustumPlanes()
 
 void FrustumCulling::FrustumCorners()
 {
-	const Vector3 corners[] = {
-		Vector3(-1, -1, -1),
-		Vector3(1, -1, -1),
-		Vector3(1,  1, -1),
-		Vector3(-1,  1, -1),
-		Vector3(-1, -1,  1),
-		Vector3(1, -1,  1),
-		Vector3(1,  1,  1),
-		Vector3(-1,  1,  1) };
+	Matrix view =
+		Camera3D::GetInstance()->GetViewMatrix();
 
-	Matrix vpMatrix = Camera3D::GetInstance()->GetViewMatrix() * Camera3D::GetInstance()->GetProjectionMatrix();
+	Matrix projection =
+		Camera3D::GetInstance()->GetProjectionMatrix();
 
-	vpMatrix.Transpose();
+	Matrix vp = view * projection;
 
-	for (int i = 0; i != 8; i++)
+	DirectX::XMVECTOR determinant;
+	Matrix invVP = DirectX::XMMatrixInverse(&determinant, vp);
+
+	const Vector3 ndcCorners[8] =
 	{
-		Vector3 q = corners[i];
-		vpMatrix.TransformPoint(q);
-		frCorners[i] = q / 1.0f;
+		{-1, -1, 0},
+		{ 1, -1, 0},
+		{ 1,  1, 0},
+		{-1,  1, 0},
+
+		{-1, -1, 1},
+		{ 1, -1, 1},
+		{ 1,  1, 1},
+		{-1,  1, 1}
+	};
+
+	for (int i = 0; i < 8; i++)
+	{
+		DirectX::XMVECTOR p = XMLoadFloat3(&ndcCorners[i]);
+
+		p = XMVector3TransformCoord(p, invVP);
+
+		XMStoreFloat3(&frCorners[i], p);
 	}
 }
 
@@ -79,15 +91,6 @@ bool FrustumCulling::isBoxInFrustum(const BoundingBox& b)
 		r += FrustumPlanesDot(frPlanes[i], b.max.x, b.max.y, b.max.z);
 		if (r == 8) 
 			return false;
-	}
-
-
-	float x[8], y[8], z[8];
-
-	for (int i = 0; i < 8; i++) {
-		x[i] = frCorners[i].x;
-		y[i] = frCorners[i].y;
-		z[i] = frCorners[i].z;
 	}
 
 	if (!FrusturmCornersCross(frCorners, b.max.x, 0, true))

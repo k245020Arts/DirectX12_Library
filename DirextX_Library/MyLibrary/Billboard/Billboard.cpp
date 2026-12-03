@@ -126,6 +126,9 @@ ResultErrorHandle Billboard::Load(const std::string& _path)
 	if (!handle.IsSuccess()) {
 		pipelineState->ErrorStateChange();
 	}
+
+	CalculateBoundingBox();
+
 	return handle;
 }
 
@@ -250,7 +253,7 @@ void Billboard::VertexMapping(const Camera3D* _camera)
 	Vector3 position = transform.position;
 
 	// ワールド行列の計算
-	DirectX::XMMATRIX world = DirectX::XMMatrixScaling(scale.x, scale.y, scale.z)
+	Matrix world = DirectX::XMMatrixScaling(scale.x, scale.y, scale.z)
 		* rotation
 		* DirectX::XMMatrixTranslation(position.x, position.y, position.z);
 
@@ -261,6 +264,40 @@ void Billboard::VertexMapping(const Camera3D* _camera)
 		ptr->View = _camera->GetViewMatrix();
 		ptr->Proj = _camera->GetProjectionMatrix();
 		ptr->uvRect = uvRect;
+	}
+
+	// ワールド空間のAABBを初期化
+	worldBoundingBox.min.x = FLT_MAX;
+	worldBoundingBox.min.y = FLT_MAX;
+	worldBoundingBox.min.z = FLT_MAX;
+
+	worldBoundingBox.max.x = -FLT_MAX;
+	worldBoundingBox.max.y = -FLT_MAX;
+	worldBoundingBox.max.z = -FLT_MAX;
+
+	Vector3 corners[8] =
+	{
+		Vector3(boundingBox.min.x, boundingBox.min.y, boundingBox.min.z),
+		Vector3(boundingBox.max.x, boundingBox.min.y, boundingBox.min.z),
+		Vector3(boundingBox.min.x, boundingBox.max.y, boundingBox.min.z),
+		Vector3(boundingBox.max.x, boundingBox.max.y, boundingBox.min.z),
+		Vector3(boundingBox.min.x, boundingBox.min.y, boundingBox.max.z),
+		Vector3(boundingBox.max.x, boundingBox.min.y, boundingBox.max.z),
+		Vector3(boundingBox.min.x, boundingBox.max.y, boundingBox.max.z),
+		Vector3(boundingBox.max.x, boundingBox.max.y, boundingBox.max.z)
+	};
+
+	for (int i = 0; i < 8; i++)
+	{
+		corners[i] = world.TransformPoint(corners[i]);
+
+		worldBoundingBox.min.x = min(worldBoundingBox.min.x, corners[i].x);
+		worldBoundingBox.min.y = min(worldBoundingBox.min.y, corners[i].y);
+		worldBoundingBox.min.z = min(worldBoundingBox.min.z, corners[i].z);
+
+		worldBoundingBox.max.x = max(worldBoundingBox.max.x, corners[i].x);
+		worldBoundingBox.max.y = max(worldBoundingBox.max.y, corners[i].y);
+		worldBoundingBox.max.z = max(worldBoundingBox.max.z, corners[i].z);
 	}
 }
 
@@ -294,6 +331,25 @@ void Billboard::SetRectUV(const Vector4& _rect)
 	//uvの値を座標変換
 	Vector4 rect = { _rect.x * textureSize.width,_rect.y * textureSize.height ,_rect.z * textureSize.width ,_rect.w * textureSize.height };
 	SetRect(rect);
+}
+
+void Billboard::CalculateBoundingBox()
+{
+	UINT size = vertices.size();
+	for (UINT i = 0; i < size; i++)
+	{
+		Vector3 pos = vertices[i].position;
+
+		// 最小値
+		boundingBox.min.x = min(boundingBox.min.x, pos.x);
+		boundingBox.min.y = min(boundingBox.min.y, pos.y);
+		boundingBox.min.z = min(boundingBox.min.z, pos.z);
+
+		// 最大値
+		boundingBox.max.x = max(boundingBox.max.x, pos.x);
+		boundingBox.max.y = max(boundingBox.max.y, pos.y);
+		boundingBox.max.z = max(boundingBox.max.z, pos.z);
+	}
 }
 
 

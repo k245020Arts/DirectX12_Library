@@ -56,6 +56,8 @@ public:
 	/// <param name="_rect">開始座標X,開始座標Y,横の長さ、縦の長さの順番 : これのピクセル指定ではなくUV指定ver</param>
 	void SetRectUV(const Vector4& _rect);
 
+	void CalculateBoundingBox() override;
+
 private:
 
 	void Update()override;

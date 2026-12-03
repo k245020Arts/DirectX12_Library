@@ -210,6 +210,8 @@ public:
 	// ・影の描画（DrawShadow）は、カスタムシェーダーを使っていても今までと同じ
 	bool SetShader(std::shared_ptr<Shader> _shader, CustomShaderBase _base = CustomShaderBase::Standard);
 
+	void CalculateBoundingBox()override;
+
 private:
 
 	using ConstantPtr = std::vector<std::shared_ptr<ConstBuffer>>;
@@ -297,8 +299,8 @@ private:
 
 	bool useIndex;
 
-	UINT indexSize;
-	UINT polygonSize;
+	UINT indexSize = 0u;
+	UINT polygonSize = 0u;
 
 	std::vector<Vertex>vertices;
 
