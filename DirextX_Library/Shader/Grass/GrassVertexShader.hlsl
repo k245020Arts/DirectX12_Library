@@ -9,6 +9,12 @@ cbuffer GrassStruct : register(b8)
     float hitStrength;
 
     float4 playerPosition;
+    float4 playerMoveDirection;
+    
+    float4 grassWindDirection;
+    
+    float grassSpeed = 4.0f;
+    float grassStrength = 15.0f;
 };
 
 VSOutput main(ModelVSInput input, uint instNo : SV_InstanceID)
@@ -18,49 +24,57 @@ VSOutput main(ModelVSInput input, uint instNo : SV_InstanceID)
     float4 localPos = float4(input.pos, 1.0f);
     float4 worldPos = mul(World, localPos);
     
+    // 頂点の高さ
+    // 草の根元が0、先端が1になるモデルを想定
     float height = saturate(input.pos.y);
-    float windSpeed = grassTime * 4.0f;
-    float offset = sin(windSpeed + worldPos.x) * 15.0f;
-    
-    worldPos.x += offset * height;
-    worldPos.z += offset * height;
-    
-    // 草とプレイヤーのXZ平面上の距離
-    float2 grassXZ = worldPos.xz;
-    float2 playerXZ = playerPosition.xz;
 
-    float2 direction = grassXZ - playerXZ;
-    float distanceToPlayer = length(direction);
+    // ----------------------------------
+    // 風による揺れ
+    // ----------------------------------
 
-    // プレイヤーから離れる方向
-    direction = normalize(direction + 0.0001f);
+    // 風向きをXZ平面に変換して正規化
+    float2 windDir = grassWindDirection.xz;
+    float windLength = length(windDir);
 
-    // 接触影響範囲
-    float influence = 1.0f - smoothstep(
-        0.0f,
-        hitRadius,
-        distanceToPlayer
-    );
+    if (windLength > 0.001f)
+    {
+        windDir /= windLength;
+    }
+    else
+    {
+        windDir = float2(1.0f, 0.0f);
+    }
+
+    // 既存の風パラメーターを維持
+    float windSpeed = grassTime * grassSpeed;
+    float offset = sin(windSpeed + worldPos.x) * grassStrength;
+
+    // 風向きに応じて草を揺らす
+    worldPos.x += windDir.x * offset * height;
+    worldPos.z += windDir.y * offset * height;
+
+    // XZ平面でのプレイヤーとの距離
+    float2 toGrass = worldPos.xz - playerPosition.xz;
+    float distanceToPlayer = length(toGrass);
+
+    // プレイヤーの近くほど影響を強くする
+    float influence = 1.0f - smoothstep(0.0f, hitRadius, distanceToPlayer);
+
+    // プレイヤーの移動方向
+    float2 moveDir = normalize(playerMoveDirection.xz);
 
     // 接触してからの経過時間
-    float elapsed = grassTime - hitTime;
+    float elapsed = max(grassTime - hitTime, 0.0f);
 
-    // 接触後、時間経過で揺れを減衰させる
-    float decay = exp(-elapsed * 3.5f);
+    // 時間経過による復元
+    float recovery = exp(-elapsed * 3.0f);
 
-    // 少し揺れ戻るようにする
-    float bounce = 1.0f + sin(elapsed * 18.0f) * 0.25f;
+    // 草の倒れ具合
+    float bend = hitStrength *influence *recovery *height;
 
-    // 接触による変形量
-    float push = hitStrength
-               * influence
-               * decay
-               * bounce
-               * height;
-
-    // 草をプレイヤーから離れる方向に倒す
-    worldPos.x += direction.x * push;
-    worldPos.z += direction.y * push;
+    // 移動方向に草を倒す
+    worldPos.x += moveDir.x * bend;
+    worldPos.z += moveDir.y * bend;
     
     float4 shadowPos = worldPos;
     if (instNo == 1)

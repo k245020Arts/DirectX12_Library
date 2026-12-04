@@ -6,6 +6,7 @@
 #include "../Shadow/ShadowMapCreater.h"
 #include "../../ImGui/imgui.h"
 #include "../FrustumCulling/FrustumCulling.h"
+#include "../DirectX12Imgui/DirectX12Imgui.h"
 
 Object3DManager::Object3DManager()
 {
@@ -39,6 +40,8 @@ void Object3DManager::Update()
 	frustumCulling->FrustumPlanes();
 	frustumCulling->FrustumCorners();
 	// ウィンドウは1回だけ開き、各オブジェクトの項目をその中に並べる
+#ifdef IMGUI
+
 	ImGui::Begin("ShaderEdit");
 	for (auto itr = objects->begin(); itr != objects->end(); itr++)
 	{
@@ -48,6 +51,9 @@ void Object3DManager::Update()
 		obj->ShaderParamSerializeImgui();
 	}
 	ImGui::End();
+
+#endif //IMGUI
+
 
 	for (auto itr = objects->begin(); itr != objects->end(); itr++)
 	{
@@ -106,6 +112,8 @@ void Object3DManager::DrawShadow(const ShadowCamera& _camera, const ShadowMap& _
 	for (Object3D* obj : *objects)
 	{
 		if (obj == nullptr || obj->IsDestory())
+			continue;
+		if (!frustumCulling->isBoxInFrustum(obj->GetWorldBoundingBox()))
 			continue;
 
 		obj->DrawShadow(_camera,_shadowMap);

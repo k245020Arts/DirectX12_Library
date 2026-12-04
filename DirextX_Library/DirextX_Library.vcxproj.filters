@@ -868,6 +868,9 @@
     <FxCompile Include="Shader\Grass\GrassPixelShader.hlsl">
       <Filter>Shader\Grass</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\UnlitPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli">

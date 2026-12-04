@@ -45,6 +45,19 @@ private:
 
 	float grassTime = 0.0f;
 	float grassHitTime = -10000.0f;
-	float grassCollisionDistance = 100.0f;
+	const float grassCollisionDistance = 80.0f;
 	bool isTouchingGrass = false;
+
+	std::vector<Box3D*> groundBox3D;
+
+	std::vector<Triangle3D*> mountainsTriangle3D;
+
+	Vector3 grassWindDirection = Vector3(1.0f, 0.0f, 0.0f);
+
+	float grassSpeed = 4.0f;
+	float grassStrength = 15.0f;
+
+	FBXModel* sky;
+
+	
 };

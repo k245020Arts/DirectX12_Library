@@ -139,6 +139,9 @@ void DirectX12Imgui::DebugRenderer()
 
 #endif //  _DEBUG
 
+#else
+    std::string fps = std::to_string(DeltaTime::GetInstance()->GetFPS());
+    printf("FPS = %s \n", fps.c_str());
 #endif // IMGUI
 }
 
