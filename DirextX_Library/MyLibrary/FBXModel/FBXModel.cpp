@@ -153,10 +153,10 @@ ResultErrorHandle FBXModel::Load(const wchar_t* _modelFilePath, bool _uflip, boo
 	//DeltaTime::GetInstance()->TimeMeasurementFinish(tag + "InitFinish");
 	drawType = D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	//DeltaTime::GetInstance()->TimeMeasurementStart();
-	SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Shader/FBXModelShader/FBXModelVertexShader.hlsl", "BasicVS_FBX", L"Shader/FBXModelShader/FBXModelPixelShader.hlsl", "BasicPS_FBX");
+	SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, DefaultVsPath(), "BasicVS_FBX", L"Shader/FBXModelShader/FBXModelPixelShader.hlsl", "BasicPS_FBX");
 	//DeltaTime::GetInstance()->TimeMeasurementFinish(tag + "BasePipelineStateCreate");
 	//DeltaTime::GetInstance()->TimeMeasurementStart();
-	SetPBRPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Shader/FBXModelShader/FBXModelVertexShader.hlsl", "BasicVS_FBX", L"Shader/FBXModelShader/PBR/PBRPixelShader.hlsl", "main");
+	SetPBRPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, DefaultVsPath(), "BasicVS_FBX", L"Shader/FBXModelShader/PBR/PBRPixelShader.hlsl", "main");
 	//DeltaTime::GetInstance()->TimeMeasurementFinish(tag + "PBRPipelineStateCreate");
 	//SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Shader/3DBaseShader/3DBaseVertexShader.hlsl", "BasicVS_3D", L"Shader/3DBaseShader/3DBasePixelShader.hlsl", "BasicPS_3D");
 	if (!loader.GetTextureLoader()) {
@@ -242,6 +242,12 @@ void FBXModel::DrawMeshes(RootSignature* _rootSignature, PipelineState* _pipelin
 	auto currentIndex = Engine::GetInstance()->CurrentBackBufferIndex();
 	auto commandList = Engine::GetInstance()->CommandList();
 
+	// インスタンシングで、画面内に1つも無いなら何も描かない(VertexMapping で数えた結果)
+	if (instanceBatch && instanceBatch->GetMainDrawCount() == 0)
+	{
+		return;
+	}
+
 	// メッシュの数だけインデックス分の描画を行う処理を回す
 	for (size_t i = 0; i < modelData.meshes.size(); i++)
 	{
@@ -283,16 +289,20 @@ void FBXModel::DrawMeshes(RootSignature* _rootSignature, PipelineState* _pipelin
 		}
 
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		commandList->IASetVertexBuffers(0, 1, &vbView);
+		UINT instanceCount = groundShadow ? 2 : 1; //地面影を描画する場合はインシタンシングを2にする。
+		if (instanceBatch)
+		{
+			// スロット0 : メッシュの頂点 / スロット1 : インスタンスごとのデータ(画面内のものだけ。影つきなら影用も含む)
+			instanceBatch->BindMain(commandList, vbView, currentIndex);
+			instanceCount = instanceBatch->GetMainDrawCount();
+		}
+		else
+		{
+			commandList->IASetVertexBuffers(0, 1, &vbView);
+		}
 		commandList->IASetIndexBuffer(&ibView);
 
-		//地面影を描画する場合はインシタンシングを2にする。
-		if (groundShadow) {
-			commandList->DrawIndexedInstanced((UINT)modelData.meshes[i].Indices.size(), 2, 0, 0, 0); // インデックスの数分描画する
-		}
-		else {
-			commandList->DrawIndexedInstanced((UINT)modelData.meshes[i].Indices.size(), 1, 0, 0, 0); // インデックスの数分描画する
-		}
+		commandList->DrawIndexedInstanced((UINT)modelData.meshes[i].Indices.size(), instanceCount, 0, 0, 0); // インデックスの数分描画する
 	}
 }
 
@@ -546,12 +556,17 @@ void FBXModel::Init()
 
 	SetShadowPipelineState();
 	CalculateBoundingBox();
+
+	if (instanceBatch)
+	{
+		instanceBatch->SetLocalBounds(boundingBox);
+	}
 }
 
 void FBXModel::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
 {
 	pipelineState = std::make_unique<PipelineState>(topology);
-	pipelineState->SetInputLayout(VertexSkinning3D::InputLayout);
+	pipelineState->SetInputLayout(CurrentInputLayout());
 	pipelineState->SetRootSignature(rootSignature->Get());
 	pipelineState->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
 	pipelineState->SetVS(_VSfilePath, _VSentryPoint);
@@ -570,7 +585,7 @@ void FBXModel::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wst
 void FBXModel::SetPBRPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
 {
 	PBRPipelineState = std::make_unique<PipelineState>(topology);
-	PBRPipelineState->SetInputLayout(VertexSkinning3D::InputLayout);
+	PBRPipelineState->SetInputLayout(CurrentInputLayout());
 	PBRPipelineState->SetRootSignature(PBRRootSignature->Get());
 	PBRPipelineState->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
 	PBRPipelineState->SetVS(_VSfilePath, _VSentryPoint);
@@ -623,6 +638,58 @@ void FBXModel::CalculateBoundingBox()
 	
 }
 
+// ---------------- インスタンシング ----------------
+
+void FBXModel::EnableInstancing(std::shared_ptr<InstanceBatch> _batch)
+{
+	instanceBatch = std::move(_batch);
+
+	if (modelData.meshes.empty())
+	{
+		// Load の前。Load(Init)の中で、インスタンシング用のパイプラインとローカルAABBが設定される
+		return;
+	}
+
+	if (instanceBatch)
+	{
+		instanceBatch->SetLocalBounds(boundingBox);
+	}
+
+	if (HasShader())
+	{
+		OutputDebugStringW(L"FBXModel::EnableInstancing: カスタムシェーダーは、EnableInstancing の後でもう一度 SetShader してください(入力レイアウトが変わるため)\n");
+	}
+
+	RebuildPipelinesForInstancing();
+}
+
+void FBXModel::RebuildPipelinesForInstancing()
+{
+	// 入力レイアウトと頂点シェーダーを、今の状態(インスタンシングの有無)に合わせて作り直す
+	SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, DefaultVsPath(), "BasicVS_FBX", L"Shader/FBXModelShader/FBXModelPixelShader.hlsl", "BasicPS_FBX");
+	SetPBRPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, DefaultVsPath(), "BasicVS_FBX", L"Shader/FBXModelShader/PBR/PBRPixelShader.hlsl", "main");
+	SetShadowPipelineState();
+}
+
+D3D12_INPUT_LAYOUT_DESC FBXModel::CurrentInputLayout() const
+{
+	if (instanceBatch)
+	{
+		return InstanceBatch::MakeInputLayout(VertexSkinning3D::InputLayout);
+	}
+	return VertexSkinning3D::InputLayout;
+}
+
+const wchar_t* FBXModel::DefaultVsPath() const
+{
+	return instanceBatch ? L"Shader/FBXModelShader/FBXModelInstancedVertexShader.hlsl" : L"Shader/FBXModelShader/FBXModelVertexShader.hlsl";
+}
+
+const wchar_t* FBXModel::DefaultDepthVsPath() const
+{
+	return instanceBatch ? L"Shader/FBXModelShader/FBXModelDepthInstancedVertexShader.hlsl" : L"Shader/FBXModelShader/FBXModelDepthVertexShader.hlsl";
+}
+
 ShaderPipelineParams FBXModel::GetShaderPipelineParams() const
 {
 	const bool pbr = (shaderBase == CustomShaderBase::PBR);
@@ -630,14 +697,14 @@ ShaderPipelineParams FBXModel::GetShaderPipelineParams() const
 
 	ShaderPipelineParams params;
 	params.rootSignature = root ? root->Get() : nullptr; // Load（Init）で作られる
-	params.inputLayout = VertexSkinning3D::InputLayout;
+	params.inputLayout = CurrentInputLayout();
 	params.topologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	params.fillMode = D3D12_FILL_MODE_SOLID;
 	params.renderTargetFormats = SceneLayout::Formats; // シーン描画はマルチレンダーターゲット
 	params.renderTargetCount = SceneLayout::Count;
 	params.extraTargetOutput = true;                   // Bloom ターゲットにも出力する（通常のシェーダーと同じ）
 	params.constantRootIndex = pbr ? 15 : 11;          // SetPBRRootSignature / SetModelRootSignature の b8
-	params.defaultVsPath = L"Shader/FBXModelShader/FBXModelVertexShader.hlsl";
+	params.defaultVsPath = DefaultVsPath();
 	params.defaultVsEntry = "BasicVS_FBX";
 	return params;
 }
@@ -652,10 +719,10 @@ void FBXModel::SetShadowPipelineState()
 	}
 
 	shadowPipelineState = std::make_unique<PipelineState>(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
-	shadowPipelineState->SetInputLayout(VertexSkinning3D::InputLayout);
+	shadowPipelineState->SetInputLayout(CurrentInputLayout());
 	shadowPipelineState->SetRootSignature(shadowRootSignature->Get());
 	shadowPipelineState->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
-	shadowPipelineState->SetVS(L"Shader/FBXModelShader/FBXModelDepthVertexShader.hlsl", "DepthVS_FBX");
+	shadowPipelineState->SetVS(DefaultDepthVsPath(), "DepthVS_FBX");
 	shadowPipelineState->CreateDepthOnly();
 
 	if (!shadowPipelineState->IsSuccess())
@@ -705,6 +772,20 @@ void FBXModel::DrawShadow(const ShadowCamera& camera, const ShadowMap& _shadowMa
 
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
+	UINT shadowInstanceCount = 1;
+	if (instanceBatch)
+	{
+		// 影の描画は、メインカメラではなく「ライトの視錐台」でカリングする
+		// (画面外の草でも、影が画面内に落ちるものがあるため)
+		FrustumCulling lightFrustum;
+		lightFrustum.SetFromViewProjection(camera.GetViewMatrix(), camera.GetProjectionMatrix());
+		shadowInstanceCount = instanceBatch->CullShadow(lightFrustum, currentIndex);
+		if (shadowInstanceCount == 0)
+		{
+			return;
+		}
+	}
+
 	for (size_t i = 0; i < modelData.meshes.size(); ++i)
 	{
 		if (i >= vertexBuffer.size() || i >= indexBuffer.size())
@@ -715,9 +796,16 @@ void FBXModel::DrawShadow(const ShadowCamera& camera, const ShadowMap& _shadowMa
 		const auto vbView = vertexBuffer[i]->GetView();
 		const auto ibView = indexBuffer[i]->View();
 
-		commandList->IASetVertexBuffers(0, 1, &vbView);
+		if (instanceBatch)
+		{
+			instanceBatch->BindShadow(commandList, vbView, currentIndex);
+		}
+		else
+		{
+			commandList->IASetVertexBuffers(0, 1, &vbView);
+		}
 		commandList->IASetIndexBuffer(&ibView);
-		commandList->DrawIndexedInstanced(static_cast<UINT>(modelData.meshes[i].Indices.size()), 1, 0, 0, 0);
+		commandList->DrawIndexedInstanced(static_cast<UINT>(modelData.meshes[i].Indices.size()), shadowInstanceCount, 0, 0, 0);
 	}
 }
 
@@ -772,6 +860,16 @@ void FBXModel::VertexMapping(const Camera3D* _camera)
 		*pbr = PBRParam;
 	}
 
+	if (instanceBatch)
+	{
+		// インスタンスごとにカリングして、画面内のものだけを GPU に送る(Object3DManager::Update が先に視錐台を更新している)
+		instanceBatch->CullMain(Object3DManager::GetInstance()->GetFrustumCulling(), Engine::GetInstance()->CurrentBackBufferIndex(), groundShadow);
+
+		// Object3DManager::Draw のオブジェクト単位のカリングには、全インスタンスを囲む AABB を使う
+		worldBoundingBox = instanceBatch->GetWholeBounds();
+		return;
+	}
+
 	// ワールド空間のAABBを初期化
 	worldBoundingBox.min.x = FLT_MAX;
 	worldBoundingBox.min.y = FLT_MAX;
@@ -795,7 +893,7 @@ void FBXModel::VertexMapping(const Camera3D* _camera)
 
 	for (int i = 0; i < 8; i++)
 	{
-		corners[i] = world.TransformPoint(corners[i]);
+		corners[i] = world.TransformPoint(corners[i]); // 戻り値を受け取らないと、ローカル座標のままになる
 
 		worldBoundingBox.min.x = std::min(worldBoundingBox.min.x, corners[i].x);
 		worldBoundingBox.min.y = std::min(worldBoundingBox.min.y, corners[i].y);

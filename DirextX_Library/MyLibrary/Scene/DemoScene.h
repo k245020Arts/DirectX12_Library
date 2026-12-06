@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <memory>
 #include "../Shader/Shader.h"
 
 class Triangle;
@@ -19,6 +20,7 @@ class FBXModel;
 class Capsule;
 class Billboard;
 class Shader;
+class InstanceBatch;
 
 class DemoScene
 {
@@ -31,7 +33,11 @@ public:
 
 private:
 
-	std::vector<FBXModel*> grassModel;
+	// 草は InstanceBatch で、1回の描画にまとめる(FBXModel は1つだけ)
+	std::shared_ptr<InstanceBatch> grassBatch;
+	FBXModel* grassRenderer = nullptr;
+	FBXModel* water = nullptr;
+	std::vector<Vector3> grassPositions; // プレイヤーとの接触判定用
 	FBXModel* plane;
 	FBXModel* player;
 
@@ -42,22 +48,12 @@ private:
 	void MoveCamera();
 
 	std::shared_ptr<Shader> grassShader;
+	std::shared_ptr<Shader> waterShader;
 
 	float grassTime = 0.0f;
 	float grassHitTime = -10000.0f;
-	const float grassCollisionDistance = 80.0f;
+	float grassCollisionDistance = 100.0f;
 	bool isTouchingGrass = false;
 
-	std::vector<Box3D*> groundBox3D;
-
-	std::vector<Triangle3D*> mountainsTriangle3D;
-
-	Vector3 grassWindDirection = Vector3(1.0f, 0.0f, 0.0f);
-
-	float grassSpeed = 4.0f;
-	float grassStrength = 15.0f;
-
-	FBXModel* sky;
-
-	
+	float waterTime = 0.0f;
 };

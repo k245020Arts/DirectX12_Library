@@ -223,6 +223,12 @@
     <Filter Include="MyLibrary\FrustumCulling">
       <UniqueIdentifier>{282b5836-c0e0-4cad-b2ff-d724f1162007}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MyLibrary\Instancing">
+      <UniqueIdentifier>{d09b1fd4-4141-4765-8e7f-2ef5eabc8f8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\PostEffectShader\Water">
+      <UniqueIdentifier>{ae942024-a6ad-4656-89c5-039aaa1ea045}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp">
@@ -482,6 +488,9 @@
     </ClCompile>
     <ClCompile Include="MyLibrary\FrustumCulling\FrustumCulling.cpp">
       <Filter>MyLibrary\FrustumCulling</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Instancing\InstanceBatch.cpp">
+      <Filter>MyLibrary\Instancing</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -788,6 +797,9 @@
     <ClInclude Include="MyLibrary\FrustumCulling\FrustumCulling.h">
       <Filter>MyLibrary\FrustumCulling</Filter>
     </ClInclude>
+    <ClInclude Include="MyLibrary\Instancing\InstanceBatch.h">
+      <Filter>MyLibrary\Instancing</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\2DBaseShader\Basic_VertexShader.hlsl">
@@ -825,9 +837,6 @@
     </FxCompile>
     <FxCompile Include="Shader\PostEffectBaseShader\DistortionShader\DistortionPixelShader.hlsl">
       <Filter>Shader\PostEffectShader\DistoritionPixelShader</Filter>
-    </FxCompile>
-    <FxCompile Include="Shader\FBXModelShader\FBXModelDepthVertexShader.hlsl">
-      <Filter>Shader\FBXModelShader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\Shadow\ShadowMapDebugPixelShader.hlsl">
       <Filter>Shader\Shadow</Filter>
@@ -871,6 +880,24 @@
     <FxCompile Include="Shader\UnlitPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\Grass\GrassInstancedVertexShader.hlsl">
+      <Filter>Shader\Grass</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FBXModelShader\FBXModelInstancedVertexShader.hlsl">
+      <Filter>Shader\FBXModelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FBXModelShader\FBXModelDepthInstancedVertexShader.hlsl">
+      <Filter>Shader\FBXModelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FBXModelShader\FBXModelDepthVertexShader.hlsl">
+      <Filter>Shader\FBXModelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\Water\WaterPixelShader.hlsl">
+      <Filter>Shader\PostEffectShader\Water</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\Water\WaterVertexShader.hlsl">
+      <Filter>Shader\PostEffectShader\Water</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli">
@@ -905,6 +932,9 @@
     </None>
     <None Include="Shader\Helper\MainTexture.hlsli">
       <Filter>Shader\Helper</Filter>
+    </None>
+    <None Include="Shader\Water\WaterCommon.hlsli">
+      <Filter>Shader\PostEffectShader\Water</Filter>
     </None>
   </ItemGroup>
   <ItemGroup Label="Filters">

@@ -19,6 +19,9 @@ public:
 
 	void SortByOrder();
 
+	// 今のフレームのメインカメラの視錐台(Update の先頭で更新される)。インスタンシングのカリングで使う
+	const FrustumCulling& GetFrustumCulling() const;
+
 private:
 
 	std::list<Object3D*>* objects;

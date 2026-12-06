@@ -55,9 +55,13 @@ VSOutput BasicVS_FBX(ModelVSInput input, uint instNo : SV_InstanceID)
         
     //float4 bonePos = float4(input.pos, 1.0f);
     
-    float4 worldPos = mul(World, bonePos);
+    // インスタンシングのときは、インスタンスごとのワールド行列と影フラグ(そうでなければ、b0 の World と SV_InstanceID)
+    float4x4 W = ResolveWorld(input);
+    uint shadowNo = ResolveShadowNo(input, instNo);
+
+    float4 worldPos = mul(W, bonePos);
     float4 shadowPos = worldPos;
-    if (instNo == 1)
+    if (shadowNo == 1)
     {
        shadowPos = mul(shadow, worldPos);
     }
@@ -70,10 +74,10 @@ VSOutput BasicVS_FBX(ModelVSInput input, uint instNo : SV_InstanceID)
     output.color = input.color;
     output.uv = input.uv;
     
-    float3 n = normalize(mul((float4x3) World, skinNormal).xyz);
+    float3 n = normalize(mul((float4x3) W, skinNormal).xyz);
     output.normal = float4(n, 0.0f);
-    output.instNo = instNo;
-    float3 wTangent = normalize(mul((float3x3) World, skinTangent));
+    output.instNo = shadowNo;
+    float3 wTangent = normalize(mul((float3x3) W, skinTangent));
     output.worldTangent = float4(wTangent, 0.0f);
     
     // 従法線（Bitangent / Binormal）を外積で計算

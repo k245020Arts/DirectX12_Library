@@ -212,6 +212,14 @@ public:
 
 	void CalculateBoundingBox()override;
 
+	// ---------------- インスタンシング ----------------
+	// InstanceBatch を渡すと、このモデル1つが、バッチに登録された全インスタンスを描画する(使い方は InstanceBatch.h)
+	//  ・Load の前でも後でもよい。ただし SetShader より先に呼ぶこと
+	//    (カスタムシェーダーのパイプラインは、SetShader の時点の入力レイアウトで作られる)
+	//  ・カスタムシェーダーの VS は、INSTANCED 版(例: GrassInstancedVertexShader.hlsl)を使うこと
+	//  ・nullptr を渡すと、通常の描画に戻る
+	void EnableInstancing(std::shared_ptr<InstanceBatch> _batch) override;
+
 private:
 
 	using ConstantPtr = std::vector<std::shared_ptr<ConstBuffer>>;
@@ -262,6 +270,12 @@ private:
 	}
 
 	void Init();
+
+	// インスタンシングの有無で変わるもの(入力レイアウトと、頂点シェーダー)
+	D3D12_INPUT_LAYOUT_DESC CurrentInputLayout() const;
+	const wchar_t* DefaultVsPath() const;
+	const wchar_t* DefaultDepthVsPath() const;
+	void RebuildPipelinesForInstancing();
 
 	void SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);
 	void SetPBRPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);

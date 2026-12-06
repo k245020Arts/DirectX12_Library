@@ -10,9 +10,25 @@ FrustumCulling::~FrustumCulling()
 
 void FrustumCulling::FrustumPlanes()
 {
-	Matrix vpMatrix = Camera3D::GetInstance()->GetViewMatrix() * Camera3D::GetInstance()->GetProjectionMatrix();
+	BuildPlanes(DirectX::XMMatrixMultiply(Camera3D::GetInstance()->GetViewMatrix(), Camera3D::GetInstance()->GetProjectionMatrix()));
+}
 
-	vpMatrix = vpMatrix.Transpose();
+void FrustumCulling::FrustumCorners()
+{
+	BuildCorners(DirectX::XMMatrixMultiply(Camera3D::GetInstance()->GetViewMatrix(), Camera3D::GetInstance()->GetProjectionMatrix()));
+}
+
+void FrustumCulling::SetFromViewProjection(const DirectX::XMMATRIX& _view, const DirectX::XMMATRIX& _proj)
+{
+	const DirectX::XMMATRIX vp = DirectX::XMMatrixMultiply(_view, _proj);
+	BuildPlanes(vp);
+	BuildCorners(vp);
+}
+
+void FrustumCulling::BuildPlanes(const DirectX::XMMATRIX& _viewProjection)
+{
+	// 行ベクトル規約(v * VP)なので、VP を転置した「行」が、VP の「列」になる
+	const DirectX::XMMATRIX vpMatrix = DirectX::XMMatrixTranspose(_viewProjection);
 
 	Vector4 vRight;
 	DirectX::XMStoreFloat4(&vRight, vpMatrix.r[0]);
@@ -29,21 +45,12 @@ void FrustumCulling::FrustumPlanes()
 	frPlanes[3] = vPos - vUp;
 	frPlanes[4] = vForward;
 	frPlanes[5] = vPos - vForward;
-
 }
 
-void FrustumCulling::FrustumCorners()
+void FrustumCulling::BuildCorners(const DirectX::XMMATRIX& _viewProjection)
 {
-	Matrix view =
-		Camera3D::GetInstance()->GetViewMatrix();
-
-	Matrix projection =
-		Camera3D::GetInstance()->GetProjectionMatrix();
-
-	Matrix vp = view * projection;
-
 	DirectX::XMVECTOR determinant;
-	Matrix invVP = DirectX::XMMatrixInverse(&determinant, vp);
+	const DirectX::XMMATRIX invVP = DirectX::XMMatrixInverse(&determinant, _viewProjection);
 
 	const Vector3 ndcCorners[8] =
 	{
@@ -60,39 +67,35 @@ void FrustumCulling::FrustumCorners()
 
 	for (int i = 0; i < 8; i++)
 	{
-		DirectX::XMVECTOR p = XMLoadFloat3(&ndcCorners[i]);
+		DirectX::XMVECTOR p = DirectX::XMLoadFloat3(&ndcCorners[i]);
 
-		p = XMVector3TransformCoord(p, invVP);
+		p = DirectX::XMVector3TransformCoord(p, invVP);
 
-		XMStoreFloat3(&frCorners[i], p);
+		DirectX::XMStoreFloat3(&frCorners[i], p);
 	}
 }
 
-bool FrustumCulling::isBoxInFrustum(const BoundingBox& b)
+bool FrustumCulling::isBoxInFrustum(const BoundingBox& b) const
 {
+	// 平面ごとに「その平面の法線の向きに一番飛び出している頂点」だけを調べる。
+	// その頂点が外側(< 0)なら、8頂点すべてが外側なので、箱ごと外側にある。
+	// (8頂点すべてを調べて「全部が外側か」を数えるのと、結果は同じ)
 	for (int i = 0; i < 6; i++)
 	{
-		int r = 0;
-		/*r += (frPlanes[i].Dot(Vector4(b.min.x, b.min.y, b.min.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.max.x, b.min.y, b.min.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.min.x, b.max.y, b.min.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.max.x, b.max.y, b.min.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.min.x, b.min.y, b.max.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.max.x, b.min.y, b.max.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.min.x, b.max.y, b.max.z, 1.f)) < 0) ? 1 : 0;
-		r += (frPlanes[i].Dot(Vector4(b.max.x, b.max.y, b.max.z, 1.f)) < 0) ? 1 : 0;*/
-		r += FrustumPlanesDot(frPlanes[i], b.min.x, b.min.y, b.min.z);
-		r += FrustumPlanesDot(frPlanes[i], b.max.x, b.min.y, b.min.z);
-		r += FrustumPlanesDot(frPlanes[i], b.min.x, b.max.y, b.min.z);
-		r += FrustumPlanesDot(frPlanes[i], b.max.x, b.max.y, b.min.z);
-		r += FrustumPlanesDot(frPlanes[i], b.min.x, b.min.y, b.max.z);
-		r += FrustumPlanesDot(frPlanes[i], b.max.x, b.min.y, b.max.z);
-		r += FrustumPlanesDot(frPlanes[i], b.min.x, b.max.y, b.max.z);
-		r += FrustumPlanesDot(frPlanes[i], b.max.x, b.max.y, b.max.z);
-		if (r == 8) 
+		const Vector4& p = frPlanes[i];
+
+		const float x = (p.x >= 0.0f) ? b.max.x : b.min.x;
+		const float y = (p.y >= 0.0f) ? b.max.y : b.min.y;
+		const float z = (p.z >= 0.0f) ? b.max.z : b.min.z;
+
+		if (p.x * x + p.y * y + p.z * z + p.w < 0.0f)
+		{
 			return false;
+		}
 	}
 
+	// 大きな箱が、視錐台のすぐ外の角をかすめるときの見逃し対策
+	// (視錐台のコーナーが、すべて箱の片側にあるなら、交差しない)
 	if (!FrusturmCornersCross(frCorners, b.max.x, 0, true))
 		return false;
 	if (!FrusturmCornersCross(frCorners, b.min.x, 0, false))
@@ -111,20 +114,15 @@ bool FrustumCulling::isBoxInFrustum(const BoundingBox& b)
 	return true;
 }
 
-bool FrustumCulling::FrusturmCornersCross(const Vector3* corners,float value,int axis,bool greater)
+bool FrustumCulling::FrusturmCornersCross(const Vector3* corners, float value, int axis, bool greater) const
 {
 	int r = 0;
 
 	for (int i = 0; i < 8; i++) {
-		float v = (axis == 0) ? corners[i].x :(axis == 1) ?  corners[i].y : corners[i].z;
+		float v = (axis == 0) ? corners[i].x : (axis == 1) ? corners[i].y : corners[i].z;
 
 		r += (greater ? (v > value) : (v < value)) ? 1 : 0;
 	}
 
 	return r != 8;
-}
-
-int FrustumCulling::FrustumPlanesDot(const Vector4 frPlanes,float _a, float _b, float _c)
-{
-	return (frPlanes.Dot(Vector4(_a, _b, _c, 1.f)) < 0) ? 1 : 0;
 }

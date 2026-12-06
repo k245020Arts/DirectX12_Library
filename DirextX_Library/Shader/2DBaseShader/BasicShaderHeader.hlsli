@@ -72,7 +72,58 @@ struct ModelVSInput
     float4 color : COLOR; // 頂点色
     uint4 boneno : BONENO; //ボーン番号
     float4 weights : WEIGHT; //ボーン番号
+#ifdef INSTANCED
+    // インスタンシング用(C++ の InstanceGPUData と同じ並び。スロット1から、インスタンスごとに1回進む)
+    float4 instWorld0 : INSTANCEWORLD0;
+    float4 instWorld1 : INSTANCEWORLD1;
+    float4 instWorld2 : INSTANCEWORLD2;
+    float4 instWorld3 : INSTANCEWORLD3;
+    float4 instParam : INSTANCEPARAM; // x : 地面の影フラグ / yzw : ユーザーデータ
+#endif
 };
+
+// ============================================================================
+//  インスタンシング対応のヘルパー
+//    頂点シェーダーのファイルの先頭で #define INSTANCED してから include すると、インスタンス用の入力が有効になる
+//    (例: FBXModelInstancedVertexShader.hlsl は、#define INSTANCED して FBXModelVertexShader.hlsl を include するだけ)
+//    INSTANCED が無いときは、今までと同じ動き(b0 の World と SV_InstanceID を使う)
+//
+//    ResolveWorld(input)             : そのインスタンスのワールド行列
+//    ResolveShadowNo(input, instNo)  : 1 なら地面の影(影の行列を掛ける)。VSOutput.instNo にもこれを入れる
+//    ResolveUserData(input)          : InstanceBatch::Add の userData(INSTANCED でないときは 0)
+// ============================================================================
+#ifdef INSTANCED
+float4x4 ResolveWorld(ModelVSInput i)
+{
+    // C++ の XMMATRIX(行ベクトル規約)をそのまま渡しているので、転置して mul(W, v) の形にそろえる
+    return transpose(float4x4(i.instWorld0, i.instWorld1, i.instWorld2, i.instWorld3));
+}
+
+uint ResolveShadowNo(ModelVSInput i, uint instNo)
+{
+    return (i.instParam.x > 0.5f) ? 1u : 0u;
+}
+
+float3 ResolveUserData(ModelVSInput i)
+{
+    return i.instParam.yzw;
+}
+#else
+float4x4 ResolveWorld(ModelVSInput i)
+{
+    return World;
+}
+
+uint ResolveShadowNo(ModelVSInput i, uint instNo)
+{
+    return instNo;
+}
+
+float3 ResolveUserData(ModelVSInput i)
+{
+    return float3(0.0f, 0.0f, 0.0f);
+}
+#endif
 
 struct VSOutput
 {
