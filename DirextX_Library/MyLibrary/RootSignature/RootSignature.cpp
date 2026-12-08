@@ -24,7 +24,7 @@ void RootSignature::SetTextureRootSampler()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS; // ハルシェーダーのルートシグネチャへのアクセスを拒否する
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS; // ジオメトリシェーダーのルートシグネチャへのアクセスを拒否する
 
-	CD3DX12_ROOT_PARAMETER rootParam[3] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[4] = {};
 	rootParam[0].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL); // b0の定数バッファを設定、全てのシェーダーから見えるようにする
 
 	// スタティックサンプラーの設定
@@ -55,6 +55,7 @@ void RootSignature::SetTextureRootSampler()
 	// RootParameter 2 : b8 カスタムシェーダー用の定数バッファ（Shader::CreateConstantBuffer）
 	// 番号を変えるときは Texture2D.cpp / Billboard.cpp の GetShaderPipelineParams も合わせる
 	rootParam[2].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
+	rootParam[3].InitAsConstantBufferView(9, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	// ルートシグニチャの設定（設定したいルートパラメーターとスタティックサンプラーを入れる）
 	D3D12_ROOT_SIGNATURE_DESC desc = {};

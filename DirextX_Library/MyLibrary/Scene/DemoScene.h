@@ -21,6 +21,7 @@ class Capsule;
 class Billboard;
 class Shader;
 class InstanceBatch;
+class RiverSplash;
 
 class DemoScene
 {
@@ -33,11 +34,12 @@ public:
 
 private:
 
-	// è‰ã¯ InstanceBatch ã§ã€1å›ã®æç”»ã«ã¾ã¨ã‚ã‚‹(FBXModel ã¯1ã¤ã ã‘)
+	// ‘‚Í InstanceBatch ‚ÅA1‰ñ‚Ì•`‰æ‚É‚Ü‚Æ‚ß‚é(FBXModel ‚Í1‚Â‚¾‚¯)
 	std::shared_ptr<InstanceBatch> grassBatch;
 	FBXModel* grassRenderer = nullptr;
 	FBXModel* water = nullptr;
-	std::vector<Vector3> grassPositions; // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨ã®æ¥è§¦åˆ¤å®šç”¨
+	FBXModel* river = nullptr;
+	std::vector<Vector3> grassPositions; // ƒvƒŒƒCƒ„[‚Æ‚ÌÚG”»’è—p
 	FBXModel* plane;
 	FBXModel* player;
 
@@ -49,6 +51,8 @@ private:
 
 	std::shared_ptr<Shader> grassShader;
 	std::shared_ptr<Shader> waterShader;
+	std::shared_ptr<Shader> riverShader;
+	std::shared_ptr<Shader> skyShader;;
 
 	float grassTime = 0.0f;
 	float grassHitTime = -10000.0f;
@@ -56,4 +60,12 @@ private:
 	bool isTouchingGrass = false;
 
 	float waterTime = 0.0f;
+	float riverTime = 0.0f;
+	std::unique_ptr<RiverSplash> riverSplash;
+	std::unique_ptr<RiverSplash> waterSplash;
+
+	FBXModel* sky;
+
+	Billboard* testBillBoard;
+	std::shared_ptr<InstanceBatch> testInstance;
 };

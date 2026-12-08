@@ -113,12 +113,12 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
 {
     ScenePSOutput output;
 
-    float3 albedoTex = albedoTexture.Sample(materialSampler, _output.uv).rgb;
+    float4 albedoTex = albedoTexture.Sample(materialSampler, _output.uv);
 
     //Leapで必要か不必要の判定
     float3 vertexColor = _output.color.rgb;
 
-    float3 albedo = lerp(materialAlbedo,materialAlbedo * albedoTex,(float) useAlbedoMap);
+    float3 albedo = lerp(materialAlbedo,materialAlbedo * albedoTex.rgb,(float) useAlbedoMap);
 
     albedo *= vertexColor;
 
@@ -206,7 +206,11 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
 
     float3 finalColor = directLighting + ambient;
 
-    output.color = float4(finalColor, 1.0f);
+    float alpha = albedoTex.a * _output.color.a;
+    clip(alpha - 0.001f);
+
+
+    output.color = float4(finalColor, alpha);
 
     // --------------------------------
     // 8. Bloom

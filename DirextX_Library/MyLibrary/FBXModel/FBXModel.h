@@ -220,6 +220,8 @@ public:
 	//  ・nullptr を渡すと、通常の描画に戻る
 	void EnableInstancing(std::shared_ptr<InstanceBatch> _batch) override;
 
+	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
+
 private:
 
 	using ConstantPtr = std::vector<std::shared_ptr<ConstBuffer>>;
@@ -354,4 +356,6 @@ private:
 	RenderingMode renderingMode = RenderingMode::PBR;
 
 	DescriptorHandle* GetTexDescriptorHeap(const std::wstring& _path);
+
+	BlendState blendState = BlendState::NO_BLEND;
 };

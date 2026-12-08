@@ -978,7 +978,7 @@ void FBXModel::CollectSettings()
 	s.specular.pow = specularParam.specularPow;
 	s.specular.color = { specularParam.specularColor.x, specularParam.specularColor.y, specularParam.specularColor.z };
 
-	// ★ここに追加（今のパラメーターを、ModelSettings に書き戻す）
+	//ここに追加（今のパラメーターを、ModelSettings に書き戻す）
 
 	bloomParam.enableBloom = s.bloom.enable > 0.5f;
 	bloomParam.bloomIntensity = s.bloom.intensity;
@@ -1334,6 +1334,8 @@ void FBXModel::Detach()
 void FBXModel::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	PBRPipelineState->SetBlendMode(_blendState);
+	blendState = _blendState;
 	ApplyShaderBlendMode(_blendState);
 }
 

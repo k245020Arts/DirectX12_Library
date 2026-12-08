@@ -33,6 +33,8 @@ public:
 
 	void CalculateBoundingBox() override;
 
+	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
+
 protected:
 
 	void Update()override;
@@ -88,4 +90,6 @@ protected:
 	bool groundShadow = false;
 	DescriptorHandle* shadowMapHandle = nullptr;
 	std::unique_ptr<PipelineState> shadowPipelineState;
+
+	BlendState blendState = BlendState::NO_BLEND;
 };

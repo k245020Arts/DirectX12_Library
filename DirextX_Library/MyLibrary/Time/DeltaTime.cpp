@@ -21,10 +21,12 @@ void DeltaTime::TimeMeasurementFinish(const std::string& _message)
 
     // ƒ~ƒŠ•b‚É•ÏŠ·
     auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(timeTaken).count();
+    auto nanoseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(timeTaken).count();
     auto seconds = std::chrono::duration_cast<std::chrono::seconds>(timeTaken).count();
 
     std::string MSTitleMessage = "Time Taken:";
     std::string MSEndMessage = "%lld ms\n";
+    std::string NSEndMessage = "%lld ns\n";
 
     std::string MSmessage = MSTitleMessage + _message + MSEndMessage;
 
@@ -32,7 +34,10 @@ void DeltaTime::TimeMeasurementFinish(const std::string& _message)
 
     std::string SMessage = MSTitleMessage + _message + SEndMessage;
 
+    std::string NSMessage = MSTitleMessage + _message + NSEndMessage;
+
     printf(MSmessage.c_str(), static_cast<long long>(milliseconds));
+    printf(NSMessage.c_str(), static_cast<long long>(nanoseconds));
 
     printf(SMessage.c_str(), static_cast<float>(milliseconds / 1000.0f));
 }

@@ -27,7 +27,7 @@ void FrustumCulling::SetFromViewProjection(const DirectX::XMMATRIX& _view, const
 
 void FrustumCulling::BuildPlanes(const DirectX::XMMATRIX& _viewProjection)
 {
-	// è¡Œãƒ™ã‚¯ãƒˆãƒ«è¦ç´„(v * VP)ãªã®ã§ã€VP ã‚’è»¢ç½®ã—ãŸã€Œè¡Œã€ãŒã€VP ã®ã€Œåˆ—ã€ã«ãªã‚‹
+	// sƒxƒNƒgƒ‹‹K–ñ(v * VP)‚È‚Ì‚ÅAVP ‚ğ“]’u‚µ‚½usv‚ªAVP ‚Ìu—ñv‚É‚È‚é
 	const DirectX::XMMATRIX vpMatrix = DirectX::XMMatrixTranspose(_viewProjection);
 
 	Vector4 vRight;
@@ -77,9 +77,9 @@ void FrustumCulling::BuildCorners(const DirectX::XMMATRIX& _viewProjection)
 
 bool FrustumCulling::isBoxInFrustum(const BoundingBox& b) const
 {
-	// å¹³é¢ã”ã¨ã«ã€Œãã®å¹³é¢ã®æ³•ç·šã®å‘ãã«ä¸€ç•ªé£›ã³å‡ºã—ã¦ã„ã‚‹é ‚ç‚¹ã€ã ã‘ã‚’èª¿ã¹ã‚‹ã€‚
-	// ãã®é ‚ç‚¹ãŒå¤–å´(< 0)ãªã‚‰ã€8é ‚ç‚¹ã™ã¹ã¦ãŒå¤–å´ãªã®ã§ã€ç®±ã”ã¨å¤–å´ã«ã‚ã‚‹ã€‚
-	// (8é ‚ç‚¹ã™ã¹ã¦ã‚’èª¿ã¹ã¦ã€Œå…¨éƒ¨ãŒå¤–å´ã‹ã€ã‚’æ•°ãˆã‚‹ã®ã¨ã€çµæœã¯åŒã˜)
+	// •½–Ê‚²‚Æ‚Éu‚»‚Ì•½–Ê‚Ì–@ü‚ÌŒü‚«‚Éˆê”Ô”ò‚Ño‚µ‚Ä‚¢‚é’¸“_v‚¾‚¯‚ğ’²‚×‚éB
+	// ‚»‚Ì’¸“_‚ªŠO‘¤(< 0)‚È‚çA8’¸“_‚·‚×‚Ä‚ªŠO‘¤‚È‚Ì‚ÅA” ‚²‚ÆŠO‘¤‚É‚ ‚éB
+	// (8’¸“_‚·‚×‚Ä‚ğ’²‚×‚Äu‘S•”‚ªŠO‘¤‚©v‚ğ”‚¦‚é‚Ì‚ÆAŒ‹‰Ê‚Í“¯‚¶)
 	for (int i = 0; i < 6; i++)
 	{
 		const Vector4& p = frPlanes[i];
@@ -94,8 +94,8 @@ bool FrustumCulling::isBoxInFrustum(const BoundingBox& b) const
 		}
 	}
 
-	// å¤§ããªç®±ãŒã€è¦–éŒå°ã®ã™ãå¤–ã®è§’ã‚’ã‹ã™ã‚ã‚‹ã¨ãã®è¦‹é€ƒã—å¯¾ç­–
-	// (è¦–éŒå°ã®ã‚³ãƒ¼ãƒŠãƒ¼ãŒã€ã™ã¹ã¦ç®±ã®ç‰‡å´ã«ã‚ã‚‹ãªã‚‰ã€äº¤å·®ã—ãªã„)
+	// ‘å‚«‚È” ‚ªA‹‘ä‚Ì‚·‚®ŠO‚ÌŠp‚ğ‚©‚·‚ß‚é‚Æ‚«‚ÌŒ©“¦‚µ‘Îô
+	// (‹‘ä‚ÌƒR[ƒi[‚ªA‚·‚×‚Ä” ‚Ì•Ğ‘¤‚É‚ ‚é‚È‚çAŒğ·‚µ‚È‚¢)
 	if (!FrusturmCornersCross(frCorners, b.max.x, 0, true))
 		return false;
 	if (!FrusturmCornersCross(frCorners, b.min.x, 0, false))

@@ -367,6 +367,7 @@ void Polygon3D::VertexMapping(const Camera3D* _camera)
 void Polygon3D::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	blendState = _blendState;
 	ApplyShaderBlendMode(_blendState);
 }
 

@@ -226,7 +226,7 @@
     <Filter Include="MyLibrary\Instancing">
       <UniqueIdentifier>{d09b1fd4-4141-4765-8e7f-2ef5eabc8f8f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Shader\PostEffectShader\Water">
+    <Filter Include="Shader\Water">
       <UniqueIdentifier>{ae942024-a6ad-4656-89c5-039aaa1ea045}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -471,9 +471,6 @@
     <ClCompile Include="MyLibrary\Shader\Shader.cpp">
       <Filter>MyLibrary\Shader</Filter>
     </ClCompile>
-    <ClCompile Include="MyLibrary\Scene\DemoScene.cpp">
-      <Filter>MyLibrary\Scene</Filter>
-    </ClCompile>
     <ClCompile Include="MyLibrary\PipelineState\PipelineStateManager.cpp">
       <Filter>MyLibrary\PipelineState</Filter>
     </ClCompile>
@@ -486,11 +483,14 @@
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPool.cpp">
       <Filter>MyLibrary\ConstBuffer</Filter>
     </ClCompile>
-    <ClCompile Include="MyLibrary\FrustumCulling\FrustumCulling.cpp">
-      <Filter>MyLibrary\FrustumCulling</Filter>
-    </ClCompile>
     <ClCompile Include="MyLibrary\Instancing\InstanceBatch.cpp">
       <Filter>MyLibrary\Instancing</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Scene\DemoScene.cpp">
+      <Filter>MyLibrary\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\FrustumCulling\FrustumCulling.cpp">
+      <Filter>MyLibrary\FrustumCulling</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -779,9 +779,6 @@
     <ClInclude Include="MyLibrary\Shader\Shader.h">
       <Filter>MyLibrary\Shader</Filter>
     </ClInclude>
-    <ClInclude Include="MyLibrary\Scene\DemoScene.h">
-      <Filter>MyLibrary\Scene</Filter>
-    </ClInclude>
     <ClInclude Include="MyLibrary\PipelineState\PipelineStateManager.h">
       <Filter>MyLibrary\PipelineState</Filter>
     </ClInclude>
@@ -794,11 +791,17 @@
     <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPool.h">
       <Filter>MyLibrary\ConstBuffer</Filter>
     </ClInclude>
-    <ClInclude Include="MyLibrary\FrustumCulling\FrustumCulling.h">
-      <Filter>MyLibrary\FrustumCulling</Filter>
-    </ClInclude>
     <ClInclude Include="MyLibrary\Instancing\InstanceBatch.h">
       <Filter>MyLibrary\Instancing</Filter>
+    </ClInclude>
+    <ClInclude Include="Shader\Water\RiverSplash.h">
+      <Filter>Shader\Water</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Scene\DemoScene.h">
+      <Filter>MyLibrary\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\FrustumCulling\FrustumCulling.h">
+      <Filter>MyLibrary\FrustumCulling</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -877,9 +880,6 @@
     <FxCompile Include="Shader\Grass\GrassPixelShader.hlsl">
       <Filter>Shader\Grass</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\UnlitPixelShader.hlsl">
-      <Filter>Shader</Filter>
-    </FxCompile>
     <FxCompile Include="Shader\Grass\GrassInstancedVertexShader.hlsl">
       <Filter>Shader\Grass</Filter>
     </FxCompile>
@@ -893,10 +893,28 @@
       <Filter>Shader\FBXModelShader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\Water\WaterPixelShader.hlsl">
-      <Filter>Shader\PostEffectShader\Water</Filter>
+      <Filter>Shader\Water</Filter>
     </FxCompile>
     <FxCompile Include="Shader\Water\WaterVertexShader.hlsl">
-      <Filter>Shader\PostEffectShader\Water</Filter>
+      <Filter>Shader\Water</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\Water\RiverVertexShader.hlsl">
+      <Filter>Shader\Water</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\Water\RiverPixelShader.hlsl">
+      <Filter>Shader\Water</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FBXModelShader\UnlitFBXPixelShader.hlsl">
+      <Filter>Shader\FBXModelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\2DTextureShader\2DTextureInstancingVertexShader.hlsl">
+      <Filter>Shader\2DTextureShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\2DTextureShader\BillboardAllVertexShader.hlsl">
+      <Filter>Shader\2DTextureShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\2DTextureShader\BillboardYVertexShader.hlsl">
+      <Filter>Shader\2DTextureShader</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
@@ -934,7 +952,16 @@
       <Filter>Shader\Helper</Filter>
     </None>
     <None Include="Shader\Water\WaterCommon.hlsli">
-      <Filter>Shader\PostEffectShader\Water</Filter>
+      <Filter>Shader\Water</Filter>
+    </None>
+    <None Include="Shader\Water\RiverCommon.hlsli">
+      <Filter>Shader\Water</Filter>
+    </None>
+    <None Include="Shader\Water\WaterSplash.hlsli">
+      <Filter>Shader\Water</Filter>
+    </None>
+    <None Include="Shader\2DTextureShader\BillboardCommon.hlsli">
+      <Filter>Shader\2DTextureShader</Filter>
     </None>
   </ItemGroup>
   <ItemGroup Label="Filters">

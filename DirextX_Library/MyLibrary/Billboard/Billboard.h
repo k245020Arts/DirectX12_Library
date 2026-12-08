@@ -13,6 +13,12 @@ class RootSignature;
 class IndexBuffer;
 struct Size;
 
+struct BillboardCamera
+{
+	Vector4 billboardCameraPosition;
+	Vector4 billboardCameraUp;
+};
+
 class Billboard : public Object3D
 {
 public:
@@ -58,30 +64,53 @@ public:
 
 	void CalculateBoundingBox() override;
 
+	void SetBlendMode(BlendState _state);
+	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
+
+	// ---------------- インスタンシング ----------------
+	// InstanceBatch を渡すと、このモデル1つが、バッチに登録された全インスタンスを描画する(使い方は InstanceBatch.h)
+	//  ・Load の前でも後でもよい。ただし SetShader より先に呼ぶこと
+	//    (カスタムシェーダーのパイプラインは、SetShader の時点の入力レイアウトで作られる)
+	//  ・カスタムシェーダーの VS は、INSTANCED 版を使うこと
+	//  ・nullptr を渡すと、通常の描画に戻る
+	void EnableInstancing(std::shared_ptr<InstanceBatch> _batch) override;
+
+	bool SetShader(std::shared_ptr<Shader> _shader);
+
 private:
 
 	void Update()override;
 	void Draw()override;
 
 	void VertexMapping(const Camera3D* _camera)override;
-
+	void DrawMeshes(RootSignature* _rootSignature, PipelineState* _pipelineState,bool _customConstants = false);
+	void RebuildPipelinesForInstancing();
+	const wchar_t* DefaultVsPath() const;
+	D3D12_INPUT_LAYOUT_DESC CurrentInputLayout() const;
 	// ShaderSupport : カスタムシェーダー用のパイプライン情報
 	ShaderPipelineParams GetShaderPipelineParams() const override;
 
 	void SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);
-
+	void SetYBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);
+	void SetAllBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology,std::wstring _VSfilePath,std::string _VSentryPoint,std::wstring _PSfilePath,std::string _PSentryPoint);
 
 	DirectX::XMMATRIX YBillBoardMatrix(const Camera3D* _camera);
 	DirectX::XMMATRIX AllBillBoardMatrix(const Camera3D* _camera);
 
+	void SetCurrentPipeLineState();
+
 	std::unique_ptr<VertexBuffer> vertexBuffer;
 	std::unique_ptr<RootSignature> rootSignature;
-	std::unique_ptr<PipelineState> pipelineState;
+	std::shared_ptr<PipelineState> currentPipelineState;
+	std::shared_ptr<PipelineState> pipelineState;
+	std::shared_ptr<PipelineState> yBillBoardPipelineState;
+	std::shared_ptr<PipelineState> allBillBoardPipelineState;
 	std::unique_ptr<PipelineState> wireFramePipelineState;
 	std::unique_ptr<IndexBuffer> indexBuffer;
 	std::vector<Vertex>vertices;
 
 	std::vector<std::shared_ptr<ConstBuffer>> constBuffer;
+	std::vector<std::shared_ptr<ConstBuffer>> billBoardCameraConstBuffer;
 
 	Vector4 uvRect;
 	Size textureSize = Size();
@@ -93,4 +122,5 @@ private:
 
 	bool yBillBoard;
 
+	BlendState blendState = BlendState::NO_BLEND;
 };

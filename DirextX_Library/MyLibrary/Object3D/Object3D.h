@@ -46,6 +46,10 @@ public:
     InstanceBatch* GetInstanceBatch() const { return instanceBatch.get(); }
     bool IsInstanced() const { return instanceBatch != nullptr; }
 
+
+    virtual bool IsTransparent() const { return false; }
+
+
 protected:
     Transform transform;
 

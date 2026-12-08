@@ -88,20 +88,40 @@ void Object3DManager::Draw()
 		objects->sort([](Object3D* a, Object3D* b) {return a->GetDrawOrder() > b->GetDrawOrder(); });
 		needSortDraw = false;
 	}
-	
-	int drawNum = 0;
+
+	std::vector<Object3D*> transparent;
+	//不透明の物を描画してから半透明を描画する
 	for (Object3D* obj : *objects)
 	{
 		if (obj == nullptr || obj->IsDestory())
 			continue;
-		if (!frustumCulling->isBoxInFrustum(obj->GetWorldBoundingBox()))
+		if (!frustumCulling->isBoxInFrustum(obj->GetWorldBoundingBox())) 
 			continue;
 
+		if (obj->IsTransparent()) { 
+			transparent.push_back(obj);
+			continue;
+		}
 		obj->Draw();
-		drawNum++;
 	}
 
-	printf("描画された数 : %d\n描画されなかった数 : %d\n", drawNum, (int)objects->size() - drawNum);
+	const Vector3 cam = Camera3D::GetInstance()->GetPosition();
+	auto distSq = [&](Object3D* o)
+	{
+		const auto& b = o->GetWorldBoundingBox();
+		const float dx = (b.min.x + b.max.x) * 0.5f - cam.x;
+		const float dy = (b.min.y + b.max.y) * 0.5f - cam.y;
+		const float dz = (b.min.z + b.max.z) * 0.5f - cam.z;
+		return dx * dx + dy * dy + dz * dz;
+	};
+	std::stable_sort(transparent.begin(), transparent.end(), [&](Object3D* a, Object3D* b) { return distSq(a) > distSq(b); });  // 遠い順
+	//半透明の描画はカメラの遠い順番から順に描画する。
+	for (Object3D* obj : transparent)
+	{
+		if (obj == nullptr || obj->IsDestory())
+			continue;
+		obj->Draw();
+	}
 }
 
 void Object3DManager::DrawShadow(const ShadowCamera& _camera, const ShadowMap& _shadowMap)

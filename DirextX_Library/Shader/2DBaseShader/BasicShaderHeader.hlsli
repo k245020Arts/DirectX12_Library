@@ -61,6 +61,15 @@ struct VSInput
     float2 uv : TEXCOORD; // UV
     float4 tangent : TANGENT; // 接空間
     float4 color : COLOR; // 頂点色
+    
+#ifdef INSTANCED
+    // インスタンシング用(C++ の InstanceGPUData と同じ並び。スロット1から、インスタンスごとに1回進む)
+    float4 instWorld0 : INSTANCEWORLD0;
+    float4 instWorld1 : INSTANCEWORLD1;
+    float4 instWorld2 : INSTANCEWORLD2;
+    float4 instWorld3 : INSTANCEWORLD3;
+    float4 instParam : INSTANCEPARAM; // x : 地面の影フラグ / yzw : ユーザーデータ
+#endif
 };
 
 struct ModelVSInput
@@ -120,6 +129,39 @@ uint ResolveShadowNo(ModelVSInput i, uint instNo)
 }
 
 float3 ResolveUserData(ModelVSInput i)
+{
+    return float3(0.0f, 0.0f, 0.0f);
+}
+#endif
+
+#ifdef INSTANCED
+float4x4 ResolveWorld_NoModel(VSInput i)
+{
+    // C++ の XMMATRIX(行ベクトル規約)をそのまま渡しているので、転置して mul(W, v) の形にそろえる
+    return transpose(float4x4(i.instWorld0, i.instWorld1, i.instWorld2, i.instWorld3));
+}
+
+uint ResolveShadowNo_NoModel(VSInput i, uint instNo)
+{
+    return (i.instParam.x > 0.5f) ? 1u : 0u;
+}
+
+float3 ResolveUserData_NoModel(VSInput i)
+{
+    return i.instParam.yzw;
+}
+#else
+float4x4 ResolveWorld_NoModel(VSInput i)
+{
+    return World;
+}
+
+uint ResolveShadowNo_NoModel(VSInput i, uint instNo)
+{
+    return instNo;
+}
+
+float3 ResolveUserData_NoModel(VSInput i)
 {
     return float3(0.0f, 0.0f, 0.0f);
 }

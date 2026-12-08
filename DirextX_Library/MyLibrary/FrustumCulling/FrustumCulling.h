@@ -21,11 +21,11 @@ public:
     FrustumCulling();
     ~FrustumCulling();
 
-    // ãƒ¡ã‚¤ãƒ³ã‚«ãƒ¡ãƒ©(Camera3D)ã‹ã‚‰ä½œã‚‹(ä»Šã¾ã§ã©ãŠã‚Š)
+    // ƒƒCƒ“ƒJƒƒ‰(Camera3D)‚©‚çì‚é(¡‚Ü‚Å‚Ç‚¨‚è)
     void FrustumPlanes();
     void FrustumCorners();
 
-    // ä»»æ„ã®ã‚«ãƒ¡ãƒ©ã‹ã‚‰ä½œã‚‹(å½±ã®ãƒ©ã‚¤ãƒˆã‚«ãƒ¡ãƒ©ãªã©)ã€‚å¹³é¢ã¨ã‚³ãƒ¼ãƒŠãƒ¼ã®ä¸¡æ–¹ã‚’ä½œã‚Šç›´ã™
+    // ”CˆÓ‚ÌƒJƒƒ‰‚©‚çì‚é(‰e‚Ìƒ‰ƒCƒgƒJƒƒ‰‚È‚Ç)B•½–Ê‚ÆƒR[ƒi[‚Ì—¼•û‚ğì‚è’¼‚·
     void SetFromViewProjection(const DirectX::XMMATRIX& _view, const DirectX::XMMATRIX& _proj);
 
     bool isBoxInFrustum(const BoundingBox& b) const;

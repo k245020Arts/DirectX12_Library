@@ -22,6 +22,7 @@
 #include <algorithm>
 #include "../Animator/Animator.h"
 #include "../Shadow/ShadowMapCreater.h"
+#include "../../Shader/Water/RiverSplash.h"
 
 DemoScene::DemoScene()
 {
@@ -34,7 +35,7 @@ DemoScene::DemoScene()
 	plane->SetColor(WHITE);
 	plane->EnableToSpecularMap(false);
 
-	ShadowMapCreater::GetInstance()->SetUseShadowMap(true, 2048, 2048);
+	ShadowMapCreater::GetInstance()->SetUseShadowMap(false, 2048, 2048);
 	ShadowMapCreater::GetInstance()->SetFollowCamera(true);
 
 	player = new FBXModel();
@@ -46,6 +47,7 @@ DemoScene::DemoScene()
 	player->LoadAnimation(L"data/Fast Run.fbx");
 
 	player->PlayAnimation(2, true);
+	player->SetBlendMode(BlendState::NO_BLEND);
 
 	// 頂点シェーダーは INSTANCED 版(インスタンスごとのワールド行列を使う)
 	grassShader = Shader::Create(L"Shader/Grass/GrassInstancedVertexShader.hlsl", "main", L"Shader/Grass/GrassPixelShader.hlsl", "main");
@@ -70,6 +72,7 @@ DemoScene::DemoScene()
 	grassRenderer->SetColor(GREEN);
 	grassRenderer->SetGroundShadow(true);
 
+	int drawNum = 0;
 	for (int i = 0; i < XNUM; i++)
 	{
 		for (int j = 0; j < ZNUM; j++)
@@ -80,7 +83,8 @@ DemoScene::DemoScene()
 
 			grassPositions.push_back(t.position);
 			grassBatch->Add(t);
-			DeltaTime::GetInstance()->TimeMeasurementFinish("草モデル" + std::to_string(i * XNUM + j) + "初期化完了");
+			drawNum++;
+			DeltaTime::GetInstance()->TimeMeasurementFinish("草モデル" + std::to_string(drawNum) + "初期化完了");
 		}
 	}
 	grassShader->SetFloat("hitTime", -10000.0f);
@@ -91,14 +95,58 @@ DemoScene::DemoScene()
 		L"Shader/Water/WaterPixelShader.hlsl", "main");
 
 	water = new FBXModel();
-	water->Load("data/planeNormal3.fbx");              // 頂点が細かく分かれた平面
+	water->Load("data/DemoScene/planeNormal3.fbx");              // 頂点が細かく分かれた平面
 	water->SetShader(waterShader);
 	water->EnableShader(true);
 	water->SetBlendMode(BlendState::ALPHA);     // 半透明にする
 
-	water->GetTransform().position = Vector3(-2000.0f, 0.f, 0.f);
+	water->GetTransform().position = Vector3(-1000.0f, 0.f, 0.f);
 	water->GetTransform().rotation = Vector3(0.0f, 0.f, 0.f);
 	water->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
+
+
+	river = new FBXModel();
+	river->Load("data/DemoScene/river.fbx");              // 頂点が細かく分かれた平面
+	river->SetBlendMode(BlendState::ALPHA);     // 半透明にする
+	riverShader = Shader::Create(L"Shader/Water/RiverVertexShader.hlsl", "main", L"Shader/Water/RiverPixelShader.hlsl", "main");
+	river->SetShader(riverShader);
+	river->EnableShader(true);
+	river->SetBlendMode(BlendState::ALPHA);
+	river->GetTransform().position = Vector3(-2000.0f, 0.f, 0.f);
+	river->GetTransform().rotation = Vector3(0.0f, DirectX::XM_PIDIV2, 0.f);
+	river->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
+
+	riverSplash = std::make_unique<RiverSplash>(riverShader);
+	waterSplash = std::make_unique<RiverSplash>(waterShader);
+
+	sky = new FBXModel();
+	sky->Load("data/sky/SM_SkySphere.fbx", true, true);
+
+	skyShader = Shader::Create(L"Shader/FBXModelShader/UnlitFBXPixelShader.hlsl", "BasicPS_FBX");
+	sky->SetShader(skyShader);
+	sky->EnableShader(true);
+	sky->GetTransform().scale *= 2.0f;
+
+	testInstance = std::make_shared<InstanceBatch>(100);
+
+	testInstance->SetBoundsMargin(Vector3(120.0f, 0.0f, 120.0f));
+
+	// モデルの読み込みは1回だけ。EnableInstancing は SetShader より先
+	testBillBoard = new Billboard();
+	testBillBoard->EnableInstancing(testInstance);
+	testBillBoard->Load("data/textest.png");
+	testBillBoard->SetBillBoardType(false);
+	//testBillBoard->SetShader(grassShader);
+	//testBillBoard->EnableShader(true);
+	//testBillBoard->SetColor(GREEN);
+	//testBillBoard->SetGroundShadow(true);
+
+	for (int j = 0; j < 100; j++)
+	{
+		Transform t;
+		t.position = Vector3(j * -70.0f - 300.0f, 20.0f, j * -70.0f - 300.0f);
+		testInstance->Add(t);
+	}
 }
 
 DemoScene::~DemoScene()
@@ -190,13 +238,36 @@ void DemoScene::Update()
 
 		grassShader->SetFloat("hitTime", grassHitTime);
 
-		grassShader->SetFloat4("playerPosition",playerPosition.x,playerPosition.y,playerPosition.z,0.0f);
+		grassShader->SetFloat4("playerPosition", playerPosition.x, playerPosition.y, playerPosition.z, 0.0f);
 	}
 
 	isTouchingGrass = touchingGrass;
 
 	waterTime += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
 	waterShader->SetFloat("waterTime", waterTime);
+
+	// 毎フレーム
+	riverTime += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
+	riverShader->SetFloat("riverTime", riverTime);
+	riverShader->SetFloat("flowAngle", 90.0f);   // +Z 方向へ流す
+
+	bool inRiver = RiverSplash::IsInStraightRiver(
+		river->GetTransform().position,   // 川の中心
+		90.0f,                        // シェーダーに渡している flowAngle(度)と同じ値
+		1000,                  // 流れの向きの長さの半分
+		100.0f,                   // 川幅の半分
+		playerPosition,                              // プレイヤーの足元
+		river->GetTransform().position.y  // 水面の高さ
+	);
+	riverSplash->Update(riverTime, player->GetTransform().position, inRiver);
+
+	if (inRiver)
+	{
+		player->GetTransform().position.z += 1.0f;
+	}
+
+	inRiver = RiverSplash::IsInStraightRiver(water->GetTransform().position, 90.0f, 1000, 1000, playerPosition, river->GetTransform().position.y);
+	waterSplash->Update(riverTime, player->GetTransform().position, inRiver);
 
 	MoveCamera();
 }
