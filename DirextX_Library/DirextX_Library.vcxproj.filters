@@ -229,6 +229,12 @@
     <Filter Include="Shader\Water">
       <UniqueIdentifier>{ae942024-a6ad-4656-89c5-039aaa1ea045}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MyLibrary\Particle">
+      <UniqueIdentifier>{a1f25547-0128-4c24-9dac-6e3b03fed0fb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\Particle">
+      <UniqueIdentifier>{6f7e76ba-5f7c-494a-b1f8-79e881a8e67b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp">
@@ -491,6 +497,18 @@
     </ClCompile>
     <ClCompile Include="MyLibrary\FrustumCulling\FrustumCulling.cpp">
       <Filter>MyLibrary\FrustumCulling</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Particle\ParticleEmitter.cpp">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Particle\ParticleRenderer.cpp">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Particle\ParticleSystem.cpp">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Particle\ParticleUpdater.cpp">
+      <Filter>MyLibrary\Particle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -803,6 +821,21 @@
     <ClInclude Include="MyLibrary\FrustumCulling\FrustumCulling.h">
       <Filter>MyLibrary\FrustumCulling</Filter>
     </ClInclude>
+    <ClInclude Include="MyLibrary\Particle\Particle.h">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Particle\ParticleEmitter.h">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Particle\ParticleRenderer.h">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Particle\ParticleSystem.h">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Particle\ParticleUpdater.h">
+      <Filter>MyLibrary\Particle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\2DBaseShader\Basic_VertexShader.hlsl">
@@ -962,6 +995,15 @@
     </None>
     <None Include="Shader\2DTextureShader\BillboardCommon.hlsli">
       <Filter>Shader\2DTextureShader</Filter>
+    </None>
+    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleCommon.hlsli">
+      <Filter>Shader\Particle</Filter>
+    </None>
+    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleVertexShader.hlsl">
+      <Filter>Shader\Particle</Filter>
+    </None>
+    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticlePixelShader.hlsl">
+      <Filter>Shader\Particle</Filter>
     </None>
   </ItemGroup>
   <ItemGroup Label="Filters">

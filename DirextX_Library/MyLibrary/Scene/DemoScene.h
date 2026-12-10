@@ -68,4 +68,6 @@ private:
 
 	Billboard* testBillBoard;
 	std::shared_ptr<InstanceBatch> testInstance;
+
+	float counter;
 };

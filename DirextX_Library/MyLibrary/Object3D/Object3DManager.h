@@ -15,6 +15,9 @@ public:
 	void Push(Object3D* _obj);
 	void Pop(Object3D* _obj);
 
+	// 削除せずに、管理リストから取り除く
+	void Detach(Object3D* _obj);
+
 	void DeleteAllObject2D();
 
 	void SortByOrder();

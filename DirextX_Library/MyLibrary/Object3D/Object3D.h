@@ -18,6 +18,10 @@ public:
 
     Transform& GetTransform() { return transform; }
 
+    // Object3DManager の自動 Update / Draw から外す(他のクラスが部品として持つとき用)。
+    // 外した後も、delete は持ち主がする
+    void DetachFromManager() { Object3DManager::GetInstance()->Detach(this); }
+
     void DestoryMe() { isDestory = true; }
 
     bool IsDestory() { return isDestory; }

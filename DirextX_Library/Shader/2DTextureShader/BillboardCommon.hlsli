@@ -6,8 +6,7 @@ cbuffer BillboardCamera : register(b9)
 
 float3 GetBillboardPosition(float3 localPosition, float4x4 worldMatrix)
 {
-    float3 centerPosition =
-        mul(worldMatrix, float4(0.0f, 0.0f, 0.0f, 1.0f)).xyz;
+    float3 centerPosition = mul(worldMatrix, float4(0.0f, 0.0f, 0.0f, 1.0f)).xyz;
 
     // Assumes the instance world matrix contains scale/translation.
     float3 scale;
@@ -54,13 +53,10 @@ float3 GetBillboardPosition(float3 localPosition, float4x4 worldMatrix)
     right = normalize(right);
     float3 up = normalize(cross(forward, right));
 
-    return centerPosition
-        + right * localPosition.x * scale.x
-        + up * localPosition.y * scale.y;
+    return centerPosition + right * localPosition.x * scale.x + up * localPosition.y * scale.y;
 
 #else
 
-    // Ordinary world transformation.
     return mul(worldMatrix, float4(localPosition, 1.0f)).xyz;
 
 #endif

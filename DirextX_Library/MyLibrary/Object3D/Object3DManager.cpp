@@ -179,6 +179,15 @@ void Object3DManager::DeleteAllObject2D()
 	}
 }
 
+void Object3DManager::Detach(Object3D* _obj)
+{
+	// Update 中のオブジェクト自身は外せない
+	assert(running != _obj);
+
+	// Pop と違って要素ごと消すので、nullptr が残らない
+	objects->remove(_obj);
+}
+
 void Object3DManager::SortByOrder()
 {
 	needSortDraw = true;

@@ -75,6 +75,10 @@ void PostEffectCreater::Init()
     {
         bloom->SetEnabled(false);
     }
+    if (fog != nullptr)
+    {
+        fog->SetEnabled(false);
+    }
     if (gaussianBlur != nullptr)
     {
         gaussianBlur->SetEnabled(false);

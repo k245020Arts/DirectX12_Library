@@ -79,6 +79,9 @@ public:
 
 private:
 
+	// パーティクルの描画で、頂点・テクスチャ・ルートシグネチャなどを使う
+	friend class ParticleRenderer;
+
 	void Update()override;
 	void Draw()override;
 

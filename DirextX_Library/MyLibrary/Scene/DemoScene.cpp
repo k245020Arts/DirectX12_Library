@@ -23,6 +23,7 @@
 #include "../Animator/Animator.h"
 #include "../Shadow/ShadowMapCreater.h"
 #include "../../Shader/Water/RiverSplash.h"
+#include "../Particle/ParticleSystem.h"
 
 DemoScene::DemoScene()
 {
@@ -127,26 +128,62 @@ DemoScene::DemoScene()
 	sky->EnableShader(true);
 	sky->GetTransform().scale *= 2.0f;
 
-	testInstance = std::make_shared<InstanceBatch>(100);
+	//testInstance = std::make_shared<InstanceBatch>(100);
 
-	testInstance->SetBoundsMargin(Vector3(120.0f, 0.0f, 120.0f));
+	//testInstance->SetBoundsMargin(Vector3(120.0f, 0.0f, 120.0f));
 
-	// モデルの読み込みは1回だけ。EnableInstancing は SetShader より先
-	testBillBoard = new Billboard();
-	testBillBoard->EnableInstancing(testInstance);
-	testBillBoard->Load("data/textest.png");
-	testBillBoard->SetBillBoardType(false);
-	//testBillBoard->SetShader(grassShader);
-	//testBillBoard->EnableShader(true);
-	//testBillBoard->SetColor(GREEN);
-	//testBillBoard->SetGroundShadow(true);
+	//// モデルの読み込みは1回だけ。EnableInstancing は SetShader より先
+	//testBillBoard = new Billboard();
+	//testBillBoard->EnableInstancing(testInstance);
+	//testBillBoard->Load("data/textest.png");
+	//testBillBoard->SetBillBoardType(false);
 
-	for (int j = 0; j < 100; j++)
-	{
-		Transform t;
-		t.position = Vector3(j * -70.0f - 300.0f, 20.0f, j * -70.0f - 300.0f);
-		testInstance->Add(t);
-	}
+
+	//for (int j = 0; j < 100; j++)
+	//{
+	//	Transform t;
+	//	t.position = Vector3(j * -70.0f - 300.0f, 20.0f, j * -70.0f - 300.0f);
+	//	testInstance->Add(t);
+	//}
+
+	// 出し続ける炎（Update / Draw は自動）
+	auto* fire = new ParticleSystem();
+	fire->Load("data/textest.png", 500);          // 画像と最大数
+	fire->GetTransform().position = Vector3(0.0f, 20.0f, 0.0f);
+	fire->SetBlendMode(BlendState::ADD);
+
+	auto& e = fire->GetEmitter().GetParticleEmitterSettings();
+	e.rate = 100.0f;
+	e.speed.minimum = 80.0f;
+	e.speed.maximum = 150.0f;
+	e.startColor = Vector4(1.0f, 0.6f, 0.2f, 1.0f);
+	e.endColor = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
+
+	auto* rain = new ParticleSystem();
+	rain->Load("data/Brust.png", 5000);
+	// 発生位置
+	rain->GetTransform().position = Vector3(0.0f, 4000.0f, 0.0f);
+	// Emitter設定
+	auto& emitter = rain->GetEmitter().GetParticleEmitterSettings();
+	emitter.rate = 1000.0f;             // 1秒間に20個
+	emitter.duration = 0.0f;          // 無制限に発生させる想定
+	emitter.shape = ParticleShape::Box;
+	emitter.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
+	emitter.direction = Vector3(0.0f, -1.0f, 0.0f);
+	emitter.spreadAngle = 3.0f;
+	emitter.speed.minimum = 1500.0f;
+	emitter.speed.maximum = 2000.0f;
+	emitter.lifeTime.minimum = 2.0f;
+	emitter.lifeTime.maximum = 3.0f;
+	emitter.size.minimum = 20.0f;
+	emitter.size.maximum = 40.0f;
+	// Updater設定
+	auto& updater = rain->GetUpdater().GetParticleUpdaterSettings();
+	updater.gravity = Vector3(0.0f, -100.0f, 0.0f);
+	updater.drag = 0.0f;
+	// 描画設定
+	rain->SetAutoDestroy(false);
+	rain->SetBlendMode(BlendState::ALPHA);
 }
 
 DemoScene::~DemoScene()
@@ -264,6 +301,36 @@ void DemoScene::Update()
 	if (inRiver)
 	{
 		player->GetTransform().position.z += 1.0f;
+		auto* boom = new ParticleSystem();
+		boom->Load("data/fire.png", 100);
+		boom->GetTransform().position = playerPosition;
+
+		// Emitter設定
+		auto& emitter = boom->GetEmitter().GetParticleEmitterSettings();
+		emitter.rate = 0.0f;
+		emitter.duration = 0.0f;
+		emitter.shape = ParticleShape::Sphere;
+		emitter.sphereRadius = 10.0f;
+		emitter.direction = Vector3(0.0f, 1.0f, 0.0f);
+		emitter.spreadAngle = 80.0f;
+		emitter.speed.minimum = 300.0f;
+		emitter.speed.maximum = 800.0f;
+		emitter.lifeTime.minimum = 0.5f;
+		emitter.lifeTime.maximum = 1.5f;
+		emitter.size.minimum = 3.0f;
+		emitter.size.maximum = 10.0f;
+		emitter.startColor = Color::RGBToVector4(SKY_BLUE);
+		emitter.endColor = Color::RGBToVector4(SKY_BLUE);
+
+		// Updater設定
+		auto& updater = boom->GetUpdater().GetParticleUpdaterSettings();
+		updater.gravity = Vector3(0.0f, -800.0f, 0.0f);
+		updater.drag = 0.1f;
+		// 描画設定
+		boom->SetAutoDestroy(true);
+		boom->SetBlendMode(BlendState::ADD);
+		// 一度に発生
+		boom->Burst(100);
 	}
 
 	inRiver = RiverSplash::IsInStraightRiver(water->GetTransform().position, 90.0f, 1000, 1000, playerPosition, river->GetTransform().position.y);

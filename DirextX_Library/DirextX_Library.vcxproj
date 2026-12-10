@@ -120,6 +120,9 @@
     <PostBuildEvent>
       <Command>copy /Y "$(ProjectDir)\Assimp\bin\*.dll" "$(OutDir)"</Command>
     </PostBuildEvent>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -142,6 +145,9 @@
     <PostBuildEvent>
       <Command>copy /Y "$(ProjectDir)\Assimp\bin\*.dll" "$(OutDir)"</Command>
     </PostBuildEvent>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ImGui\crude_json.cpp" />
@@ -181,6 +187,10 @@
     <ClCompile Include="MyLibrary\ModelSettings\ModelSettings.cpp" />
     <ClCompile Include="MyLibrary\Object2D\Object2DManager.cpp" />
     <ClCompile Include="MyLibrary\Object3D\Object3DManager.cpp" />
+    <ClCompile Include="MyLibrary\Particle\ParticleEmitter.cpp" />
+    <ClCompile Include="MyLibrary\Particle\ParticleRenderer.cpp" />
+    <ClCompile Include="MyLibrary\Particle\ParticleSystem.cpp" />
+    <ClCompile Include="MyLibrary\Particle\ParticleUpdater.cpp" />
     <ClCompile Include="MyLibrary\PipelineState\PipelineState.cpp" />
     <ClCompile Include="MyLibrary\PipelineState\PipelineStateManager.cpp" />
     <ClCompile Include="MyLibrary\PostEffect\Bloom\BloomEffect.cpp" />
@@ -281,6 +291,11 @@
     <ClInclude Include="MyLibrary\Object2D\Object2DManager.h" />
     <ClInclude Include="MyLibrary\Object3D\Object3D.h" />
     <ClInclude Include="MyLibrary\Object3D\Object3DManager.h" />
+    <ClInclude Include="MyLibrary\Particle\Particle.h" />
+    <ClInclude Include="MyLibrary\Particle\ParticleEmitter.h" />
+    <ClInclude Include="MyLibrary\Particle\ParticleRenderer.h" />
+    <ClInclude Include="MyLibrary\Particle\ParticleSystem.h" />
+    <ClInclude Include="MyLibrary\Particle\ParticleUpdater.h" />
     <ClInclude Include="MyLibrary\PipelineState\PipelineState.h" />
     <ClInclude Include="MyLibrary\PipelineState\PipelineStateManager.h" />
     <ClInclude Include="MyLibrary\PostEffect\Bloom\BloomEffect.h" />
@@ -338,6 +353,12 @@
     <ClInclude Include="Shader\Water\RiverSplash.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticlePixelShader.hlsl">
+      <FileType>Document</FileType>
+    </None>
+    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleVertexShader.hlsl">
+      <FileType>Document</FileType>
+    </None>
     <FxCompile Include="Shader\2DBaseShader\Basic_PixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -658,6 +679,7 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleCommon.hlsli" />
     <None Include="ImGui\imgui_bezier_math.inl" />
     <None Include="ImGui\imgui_extra_math.inl" />
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli" />

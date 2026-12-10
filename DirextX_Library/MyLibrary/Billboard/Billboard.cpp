@@ -560,6 +560,8 @@ void Billboard::Draw()
 void Billboard::SetBlendMode(BlendState _blendState)
 {
 	pipelineState->SetBlendMode(_blendState);
+	yBillBoardPipelineState->SetBlendMode(_blendState);
+	allBillBoardPipelineState->SetBlendMode(_blendState);
 	blendState = _blendState;
 	ApplyShaderBlendMode(_blendState);
 }
