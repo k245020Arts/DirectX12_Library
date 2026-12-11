@@ -26,14 +26,14 @@ bool Engine::Init(HWND _hwnd, const Size& _size)
     // 1. DREDを有効化
     EnableDRED();
 
-    bool deviceCreate = CreateDevice();
+    auto adapter = CreateAdapter();
+
+    bool deviceCreate = CreateDevice(adapter);
 
     if (!deviceCreate) {
         OutputDebugStringW(L"デバイスの出力に失敗しました");
         return false;
     }
-
-    CreateAdapter();
 
     bool commandQueueCreate = CreateCommandQueue();
     if (!commandQueueCreate)
@@ -276,7 +276,7 @@ void Engine::CreateDebugLayer()
 
 }
 
-bool Engine::CreateDevice()
+bool Engine::CreateDevice(ComPtr<IDXGIAdapter> _adapter)
 {
 
     D3D_FEATURE_LEVEL featureLevel;
@@ -293,7 +293,7 @@ bool Engine::CreateDevice()
     //適切なフィーチャーレベルの選択
     for (auto lv : levels)
     {
-        if (D3D12CreateDevice(nullptr, lv, IID_PPV_ARGS(&pDevice)) == S_OK) {
+        if (D3D12CreateDevice(_adapter.Get(), lv, IID_PPV_ARGS(&pDevice)) == S_OK) {
             featureLevel = lv;
             return true;
         }
@@ -302,7 +302,7 @@ bool Engine::CreateDevice()
     return false;
 }
 
-bool Engine::CreateAdapter()
+ComPtr<IDXGIAdapter> Engine::CreateAdapter()
 {
 
 #ifdef _DEBUG
@@ -313,7 +313,7 @@ bool Engine::CreateAdapter()
 
     if (result != S_OK) {
         assert(false && "アダプターの取得ミス");
-        return false;
+        return nullptr;
     }
 
     std::vector<ComPtr<IDXGIAdapter>> adapters;
@@ -324,20 +324,31 @@ bool Engine::CreateAdapter()
         adapters.emplace_back(tmpAdapter);
     }
 
-    for (auto adpt : adapters) {
-        DXGI_ADAPTER_DESC adesc = {};
-        adpt->GetDesc(&adesc); //アダプターの説明オブジェクトの取得
+    //for (auto adpt : adapters) {
+    //    DXGI_ADAPTER_DESC adesc = {};
+    //    adpt->GetDesc(&adesc); //アダプターの説明オブジェクトの取得
 
-        std::wstring strDesc = adesc.Description;
+    //    std::wstring strDesc = adesc.Description;
 
-        //探したいアダプターの名前を確認
-        if (strDesc.find(L"NVDIA") != std::string::npos) {
-            tmpAdapter = adpt; //TODOまだ入らない
-            break;
-        }
+    //    //探したいアダプターの名前を確認
+    //    if (strDesc.find(L"NVIDIA GeForce RTX 4050 Laptop GPU") != std::string::npos) {
+    //        tmpAdapter = adpt; //TODOまだ入らない
+    //        break;
+    //    }
+    //}
+
+    ComPtr<IDXGIFactory6> factory6; dxgiFactory.As(&factory6);
+    ComPtr<IDXGIAdapter1> adapter;
+    for (UINT i = 0; factory6->EnumAdapterByGpuPreference(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&adapter)) != DXGI_ERROR_NOT_FOUND; ++i) {
+        DXGI_ADAPTER_DESC1 desc;
+        adapter->GetDesc1(&desc);
+        if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
+            continue; // WARPは除外 
+        if (SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&pDevice))))
+            break; // ここでRTX 4050が先に来るはず } }
     }
 
-    return true;
+    return adapter;
 }
 
 bool Engine::CreateCommandQueue()

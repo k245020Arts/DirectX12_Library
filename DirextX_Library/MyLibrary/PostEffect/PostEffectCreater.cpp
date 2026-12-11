@@ -20,6 +20,7 @@
 #include "Fog/FogEffect.h"
 #include "MotionBlur/MotionBlur.h"
 #include "Vignette/Vignette.h"
+#include "ScreenCracks/ScreenCracks.h"
 
 PostEffectCreater::PostEffectCreater()
 {
@@ -64,7 +65,7 @@ void PostEffectCreater::Init()
     gaussianBlur = postEffectPipeline->AddEffect<GaussianBlur>();
     distortion = postEffectPipeline->AddEffect<DistortionPostEffect>();
     vignette = postEffectPipeline->AddEffect<Vignette>();
-   
+    screenCracks = postEffectPipeline->AddEffect<ScreenCracks>();
 
     if (distortion != nullptr)
     {
@@ -94,6 +95,9 @@ void PostEffectCreater::Init()
     if (vignette != nullptr) {
         vignette->SetEnabled(false);
     }
+    if (screenCracks != nullptr) {
+        screenCracks->SetEnabled(false);
+    }
 
     // Scene -> PostEffectの順で登録される。ShadowPassはその前に登録済み。
     if (!postEffectPipeline->Build())
@@ -113,8 +117,24 @@ void PostEffectCreater::Update()
 #ifdef IMGUI
     ImGui::Begin("PostEffect");
 
+    if (screenCracks != nullptr)
+    {
+        bool enabled = screenCracks->IsEnabled();
+        if (ImGui::Checkbox("ScreenCracks", &enabled))
+        {
+            screenCracks->SetEnabled(enabled);
+        }
+
+        bool bottom = false;
+        if (ImGui::Checkbox("ScreenCracks Reset", &bottom))
+        {
+            screenCracks->Reset();
+        }
+    }
+
     if (vignette != nullptr)
     {
+
         bool enabled = vignette->IsEnabled();
         if (ImGui::Checkbox("Vignette", &enabled))
         {

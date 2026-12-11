@@ -69,6 +69,7 @@ struct VSInput
     float4 instWorld2 : INSTANCEWORLD2;
     float4 instWorld3 : INSTANCEWORLD3;
     float4 instParam : INSTANCEPARAM; // x : 地面の影フラグ / yzw : ユーザーデータ
+    float4 instColor : INSTANCECOLOR; // InstanceBatch::Add の色
 #endif
 };
 

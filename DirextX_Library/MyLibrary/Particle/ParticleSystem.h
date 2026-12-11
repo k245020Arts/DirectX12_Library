@@ -37,14 +37,14 @@ public:
 	// 削除された後は、持っているポインタを使わないこと
 	void SetAutoDestroy(bool _enable) { autoDestroy = _enable; }
 
-	void SetBlendMode(BlendState _state) { blendState = _state; }
+	void SetBlendMode(BlendState _state);
 	void SetBloomIntensity(float _intensity);
 
 	// ---- Billboard の設定 ----
 	void SetBillBoardType(bool _yBillboard);                                // true : Y軸のみ / false : 全方向(初期値)
 	void SetRect(float _startX, float _startY, float _width, float _height); // 画像の切り抜き(Load の後に呼ぶ)
 
-	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
+	bool IsTransparent() const override;
 	void CalculateBoundingBox() override;
 
 private:
@@ -60,6 +60,7 @@ private:
 
 	size_t maxParticles = 0;
 	BlendState blendState = BlendState::ALPHA;
+	Vector4 sheetRect = Vector4(); // 画像(スプライトシート)全体の範囲。ピクセル
 	bool autoDestroy = false;
 	bool loaded = false;
 

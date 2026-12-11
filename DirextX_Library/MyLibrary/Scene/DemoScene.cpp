@@ -49,6 +49,7 @@ DemoScene::DemoScene()
 
 	player->PlayAnimation(2, true);
 	player->SetBlendMode(BlendState::NO_BLEND);
+	player->SetAlpha(0.5f);
 
 	// 頂点シェーダーは INSTANCED 版(インスタンスごとのワールド行列を使う)
 	grassShader = Shader::Create(L"Shader/Grass/GrassInstancedVertexShader.hlsl", "main", L"Shader/Grass/GrassPixelShader.hlsl", "main");
@@ -72,6 +73,8 @@ DemoScene::DemoScene()
 	grassRenderer->EnableShader(true);
 	grassRenderer->SetColor(GREEN);
 	grassRenderer->SetGroundShadow(true);
+	grassRenderer->SetBlendMode(BlendState::NO_BLEND);
+	grassRenderer->SetAlpha(0.5f);
 
 	int drawNum = 0;
 	for (int i = 0; i < XNUM; i++)
@@ -148,21 +151,45 @@ DemoScene::DemoScene()
 
 	// 出し続ける炎（Update / Draw は自動）
 	auto* fire = new ParticleSystem();
-	fire->Load("data/textest.png", 500);          // 画像と最大数
+	fire->Load("data/fireSmoke.png", 500);          // 画像と最大数
 	fire->GetTransform().position = Vector3(0.0f, 20.0f, 0.0f);
 	fire->SetBlendMode(BlendState::ADD);
 
 	auto& e = fire->GetEmitter().GetParticleEmitterSettings();
-	e.rate = 100.0f;
-	e.speed.minimum = 80.0f;
-	e.speed.maximum = 150.0f;
+	e.rate = 300.0f;
+	e.speed.minimum = 80.0f * 2.f;
+	e.speed.maximum = 150.0f * 2.f;
+	e.anglarRoattion.minimum = 10.0f;
+	e.anglarRoattion.maximum = 120.0f;
+	e.size.maximum = 50.0f * 2.0f;
+	e.size.minimum = 40.0f * 2.0f;
 	e.startColor = Vector4(1.0f, 0.6f, 0.2f, 1.0f);
 	e.endColor = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
+	
+
+	
+
+	auto* enagry = new ParticleSystem();
+	enagry->Load("data/poison.png", 500);          // 画像と最大数
+	enagry->GetTransform().position = Vector3(150.0f, 300.0f, 0.0f);
+	enagry->SetBlendMode(BlendState::ADD);
+
+	auto& ee = enagry->GetEmitter().GetParticleEmitterSettings();
+	ee.rate = 100.0f;
+	ee.speed.minimum = 500.0f;
+	ee.speed.maximum = 1000.0f;
+	ee.anglarRoattion.minimum = 0.0f;
+	ee.anglarRoattion.maximum = 180.0f;
+	ee.size.maximum = 50.0f;
+	ee.size.minimum = 40.0f;
+	ee.startColor = Color::RGBToVector4(PURPLE);
+	ee.endColor = Color::RGBToVector4(RED);
+	ee.spreadAngle = 180.0f;
 
 	auto* rain = new ParticleSystem();
-	rain->Load("data/Brust.png", 5000);
+	rain->Load("data/poison.png", 5000);
 	// 発生位置
-	rain->GetTransform().position = Vector3(0.0f, 4000.0f, 0.0f);
+	rain->GetTransform().position = Vector3(400.0f, 2000.0f, 0.0f);
 	// Emitter設定
 	auto& emitter = rain->GetEmitter().GetParticleEmitterSettings();
 	emitter.rate = 1000.0f;             // 1秒間に20個
@@ -177,6 +204,8 @@ DemoScene::DemoScene()
 	emitter.lifeTime.maximum = 3.0f;
 	emitter.size.minimum = 20.0f;
 	emitter.size.maximum = 40.0f;
+	emitter.startColor = Color::RGBToVector4(WHITE);
+	emitter.endColor = Vector4(255.0f,0.0f,0.0f,0.0f);
 	// Updater設定
 	auto& updater = rain->GetUpdater().GetParticleUpdaterSettings();
 	updater.gravity = Vector3(0.0f, -100.0f, 0.0f);
@@ -184,6 +213,34 @@ DemoScene::DemoScene()
 	// 描画設定
 	rain->SetAutoDestroy(false);
 	rain->SetBlendMode(BlendState::ALPHA);
+
+	auto* smoke = new ParticleSystem();
+	smoke->Load("data/poison.png", 5000);
+	// 発生位置
+	smoke->GetTransform().position = Vector3(700.0f, 300.0f, 0.0f);
+	// Emitter設定
+	auto &emitterSmoke = smoke->GetEmitter().GetParticleEmitterSettings();
+	emitterSmoke.rate = 300.0f;             // 1秒間に20個
+	emitterSmoke.duration = 0.0f;          // 無制限に発生させる想定
+	emitterSmoke.shape = ParticleShape::Box;
+	emitterSmoke.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
+	emitterSmoke.direction = Vector3(0.0f, -1.0f, 0.0f);
+	emitterSmoke.spreadAngle = 3.0f;
+	emitterSmoke.speed.minimum = 50.0f;
+	emitterSmoke.speed.maximum = 100.0f;
+	emitterSmoke.lifeTime.minimum = 4.0f;
+	emitterSmoke.lifeTime.maximum = 6.0f;
+	emitterSmoke.size.minimum = 20.0f;
+	emitterSmoke.size.maximum = 40.0f;
+	emitterSmoke.startColor = Color::RGBToVector4(PINK);
+	emitterSmoke.endColor = Vector4(128, 0.0f, 128.0f, 0.0f);
+	// Updater設定
+	auto& updaterSmoke = smoke->GetUpdater().GetParticleUpdaterSettings();
+	updaterSmoke.gravity = Vector3(0.0f, 0.0f, 0.0f);
+	updaterSmoke.drag = 0.0f;
+	// 描画設定
+	smoke->SetAutoDestroy(false);
+	smoke->SetBlendMode(BlendState::ALPHA);
 }
 
 DemoScene::~DemoScene()
@@ -302,7 +359,7 @@ void DemoScene::Update()
 	{
 		player->GetTransform().position.z += 1.0f;
 		auto* boom = new ParticleSystem();
-		boom->Load("data/fire.png", 100);
+		boom->Load("data/Brust.png", 100);
 		boom->GetTransform().position = playerPosition;
 
 		// Emitter設定

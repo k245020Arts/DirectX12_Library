@@ -50,8 +50,8 @@ public:
 private:
 
 	void CreateDebugLayer(); //デバックレイヤーの生成
-	bool CreateDevice(); // デバイスを生成
-	bool CreateAdapter(); //アダプターの生成
+	bool CreateDevice(ComPtr<IDXGIAdapter> _adapter); // デバイスを生成
+	ComPtr<IDXGIAdapter> CreateAdapter(); //アダプターの生成
 	bool CreateCommandQueue(); // コマンドキューを生成
 	bool CreateSwapChain(); // スワップチェインを生成
 	bool CreateCommandList(); // コマンドリストとコマンドアロケーターを生成

@@ -130,20 +130,10 @@ ResultErrorHandle Billboard::Load(const std::string& _path)
 		OutputDebugStringW(L"ルートシグネチャの生成に失敗\n");
 	}
 
-	SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, DefaultVsPath(), "TexVsMain", L"Shader/2DTextureShader/2DTexturePixelShader.hlsl", "TexPsMain");
-	SetYBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Shader/2DTextureShader/BillboardYVertexShader.hlsl", "TexVsMain", L"Shader/2DTextureShader/2DTexturePixelShader.hlsl", "TexPsMain");
-	SetAllBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Shader/2DTextureShader/BillboardAllVertexShader.hlsl", "TexVsMain", L"Shader/2DTextureShader/2DTexturePixelShader.hlsl", "TexPsMain");
-	if (!handle.IsSuccess()) {
-		pipelineState->ErrorStateChange();
-	}
-
+	textureFailed = !handle.IsSuccess();
 	CalculateBoundingBox();
-	if (instanceBatch)
-	{
-		instanceBatch->SetLocalBounds(boundingBox);
-		
-	}
-	SetCurrentPipeLineState();
+	BuildPipelines();
+	UpdateInstanceBounds();
 	return handle;
 }
 
@@ -170,65 +160,100 @@ void Billboard::SetBillBoardType(bool _yBillboard)
 	SetCurrentPipeLineState();
 }
 
-void Billboard::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
+std::shared_ptr<PipelineState> Billboard::CreateBillboardPipeline(const wchar_t* _vsPath)
 {
-	pipelineState = std::make_shared<PipelineState>(topology);
-	pipelineState->SetInputLayout(CurrentInputLayout());
-	pipelineState->SetRootSignature(rootSignature->Get());
-	pipelineState->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
-	pipelineState->SetVS(_VSfilePath, _VSentryPoint);
-	pipelineState->SetPS(_PSfilePath, _PSentryPoint);
-	// シーン描画はマルチレンダーターゲット。このシェーダーは Bloom ターゲットへ出力しない
-	// (SetExtraTargetOutput を false のままにして、Bloom ターゲットを変更しない = 半透明の後ろの光が見える)
-	pipelineState->SetRenderTargetFormats(SceneLayout::Formats, SceneLayout::Count);
-	pipelineState->Create();
+	auto pipeline = std::make_shared<PipelineState>(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
+	pipeline->SetInputLayout(CurrentInputLayout());
+	pipeline->SetRootSignature(rootSignature->Get());
+	pipeline->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
+	pipeline->SetVS(_vsPath, "TexVsMain");
+	pipeline->SetPS(L"Shader/2DTextureShader/BillboardPixelShader.hlsl", "BillboardPsMain");
+	// シーン描画はマルチレンダーターゲット。Bloom を使わないときは、Bloom ターゲットを変更しない
+	pipeline->SetRenderTargetFormats(SceneLayout::Formats, SceneLayout::Count);
+	pipeline->SetExtraTargetOutput(bloomIntensity > 0.0f);
+	pipeline->SetExtraTargetSameBlend(true);
+	pipeline->Create();
 
-	if (!pipelineState->IsSuccess())
+	if (!pipeline->IsSuccess())
 	{
-		OutputDebugStringW(L"パイプラインステートの生成に失敗\n");
+		OutputDebugStringW(L"Billboard: パイプラインステートの生成に失敗\n");
+		return pipeline;
 	}
+
+	pipeline->SetBlendMode(blendState);
+	if (textureFailed)
+	{
+		pipeline->ErrorStateChange();
+	}
+	return pipeline;
 }
 
-void Billboard::SetYBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
+void Billboard::BuildPipelines()
 {
-	yBillBoardPipelineState = std::make_shared<PipelineState>(topology);
+	pipelineState.reset();
+	yBillBoardPipelineState.reset();
+	allBillBoardPipelineState.reset();
 
-	yBillBoardPipelineState->SetInputLayout(CurrentInputLayout());
-	yBillBoardPipelineState->SetRootSignature(rootSignature->Get());
-	yBillBoardPipelineState->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
-
-	yBillBoardPipelineState->SetVS(_VSfilePath, _VSentryPoint);
-	yBillBoardPipelineState->SetPS(_PSfilePath, _PSentryPoint);
-
-	yBillBoardPipelineState->SetRenderTargetFormats(SceneLayout::Formats,SceneLayout::Count);
-
-	yBillBoardPipelineState->Create();
-
-	if (!yBillBoardPipelineState->IsSuccess())
+	// INSTANCED の頂点シェーダーは、インスタンス用の入力があるときしか作れないので、使う方だけを作る
+	if (instanceBatch)
 	{
-		OutputDebugStringW(L"Y軸ビルボード用パイプラインステートの生成に失敗\n");
+		yBillBoardPipelineState = CreateBillboardPipeline(L"Shader/2DTextureShader/BillboardYVertexShader.hlsl");
+		allBillBoardPipelineState = CreateBillboardPipeline(L"Shader/2DTextureShader/BillboardAllVertexShader.hlsl");
 	}
+	else
+	{
+		pipelineState = CreateBillboardPipeline(DefaultVsPath());
+	}
+
+	SetCurrentPipeLineState();
 }
 
-void Billboard::SetAllBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)
+void Billboard::UpdateInstanceBounds()
 {
-	allBillBoardPipelineState = std::make_shared<PipelineState>(topology);
-
-	allBillBoardPipelineState->SetInputLayout(CurrentInputLayout());
-	allBillBoardPipelineState->SetRootSignature(rootSignature->Get());
-	allBillBoardPipelineState->SetDrawLayOut(D3D12_FILL_MODE_SOLID);
-
-	allBillBoardPipelineState->SetVS(_VSfilePath, _VSentryPoint);
-	allBillBoardPipelineState->SetPS(_PSfilePath, _PSentryPoint);
-
-	allBillBoardPipelineState->SetRenderTargetFormats(SceneLayout::Formats,SceneLayout::Count);
-
-	allBillBoardPipelineState->Create();
-
-	if (!allBillBoardPipelineState->IsSuccess())
+	if (!instanceBatch || vertices.empty())
 	{
-		OutputDebugStringW(L"全方向ビルボード用パイプラインステートの生成に失敗\n");
+		return;
 	}
+
+	// ビルボードはどの向きにも回るので、回しても収まる立方体にする
+	const Vector2 size = GetQuadSize();
+	const float r = std::sqrt(size.x * size.x + size.y * size.y) * 0.5f;
+
+	FrustumCulling::BoundingBox box;
+	box.min.x = box.min.y = box.min.z = -r;
+	box.max.x = box.max.y = box.max.z = r;
+	instanceBatch->SetLocalBounds(box);
+}
+
+bool Billboard::IsReady() const
+{
+	return vertexBuffer && indexBuffer && descriptorHandle && currentPipelineState && currentPipelineState->IsSuccess();
+}
+
+Vector2 Billboard::GetTextureSize() const
+{
+	return Vector2(static_cast<float>(textureSize.width), static_cast<float>(textureSize.height));
+}
+
+Vector2 Billboard::GetQuadSize() const
+{
+	if (vertices.size() < 4)
+	{
+		return Vector2();
+	}
+	return Vector2(vertices[1].position.x - vertices[0].position.x, vertices[0].position.y - vertices[3].position.y);
+}
+
+void Billboard::DrawInstances()
+{
+	if (!instanceBatch || !IsReady())
+	{
+		return;
+	}
+
+	// フレーム番号は BeginRender で切り替わるので、カリング(GPUへの転送)は描画の直前に行う
+	VertexMapping(Camera3D::GetInstance());
+	Draw();
 }
 
 DirectX::XMMATRIX Billboard::YBillBoardMatrix(const Camera3D* _camera)
@@ -346,6 +371,15 @@ void Billboard::VertexMapping(const Camera3D* _camera)
 		billPtr->billboardCameraPosition = cameraPos;
 		Vector4 upVec = Vector4(_camera->GetUpVec().x, _camera->GetUpVec().y, _camera->GetUpVec().z, 1.0f);
 		billPtr->billboardCameraUp = upVec;
+		billPtr->bloomIntensity = bloomIntensity;
+
+		// インスタンシングは、加算・減算・乗算でもアルファでフェードできるようにする
+		billPtr->blendType = 0.0f;
+		if (instanceBatch)
+		{
+			if (blendState == BlendState::ADD || blendState == BlendState::SUB) billPtr->blendType = 1.0f;
+			if (blendState == BlendState::MUL) billPtr->blendType = 2.0f;
+		}
 	}
 
 	// ワールド空間のAABBを初期化
@@ -360,6 +394,8 @@ void Billboard::VertexMapping(const Camera3D* _camera)
 	if (instanceBatch)
 	{
 		// インスタンスごとにカリングして、画面内のものだけを GPU に送る(Object3DManager::Update が先に視錐台を更新している)
+		// アルファブレンドは奥から描かないと透けて見えないので、並べ替える(加算などは順番が関係ない)
+		instanceBatch->SetSortBackToFront(blendState == BlendState::ALPHA);
 		instanceBatch->CullMain(Object3DManager::GetInstance()->GetFrustumCulling(), Engine::GetInstance()->CurrentBackBufferIndex(), false);
 
 		// Object3DManager::Draw のオブジェクト単位のカリングには、全インスタンスを囲む AABB を使う
@@ -458,6 +494,7 @@ void Billboard::SetRect(const Vector4& _rect)
 	vertices[3].position = { -size.x, -size.y, 0.0f };
 
 	vertexBuffer->BufferMapping(vertices.data());
+	UpdateInstanceBounds();
 }
 
 void Billboard::SetRectUV(const Vector4& _rect)
@@ -497,23 +534,13 @@ void Billboard::EnableInstancing(std::shared_ptr<InstanceBatch> _batch)
 		return;
 	}
 
-	if (instanceBatch)
-	{
-		instanceBatch->SetLocalBounds(boundingBox);
-	}
-
 	if (HasShader())
 	{
 		OutputDebugStringW(L"BillBoard::EnableInstancing: カスタムシェーダーは、EnableInstancing の後でもう一度 SetShader してください(入力レイアウトが変わるため)\n");
 	}
 
-	RebuildPipelinesForInstancing();
-}
-
-void Billboard::RebuildPipelinesForInstancing()
-{
-	// 入力レイアウトと頂点シェーダーを、今の状態(インスタンシングの有無)に合わせて作り直す
-	SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, DefaultVsPath(), "TexVsMain", L"Shader/FBXModelShader/FBXModelPixelShader.hlsl", "BasicPS_FBX");
+	BuildPipelines();
+	UpdateInstanceBounds();
 }
 
 const wchar_t* Billboard::DefaultVsPath() const
@@ -559,9 +586,27 @@ void Billboard::Draw()
 
 void Billboard::SetBlendMode(BlendState _blendState)
 {
-	pipelineState->SetBlendMode(_blendState);
-	yBillBoardPipelineState->SetBlendMode(_blendState);
-	allBillBoardPipelineState->SetBlendMode(_blendState);
 	blendState = _blendState;
+
+	// Load の前は、パイプラインがまだ無い(作るときに blendState が反映される)
+	for (auto* pipeline : { pipelineState.get(), yBillBoardPipelineState.get(), allBillBoardPipelineState.get() })
+	{
+		if (pipeline && pipeline->IsSuccess())
+		{
+			pipeline->SetBlendMode(_blendState);
+		}
+	}
 	ApplyShaderBlendMode(_blendState);
+}
+
+void Billboard::SetBloomIntensity(float _intensity)
+{
+	const bool wasEnabled = bloomIntensity > 0.0f;
+	bloomIntensity = _intensity;
+
+	// 出力する / しないが変わったときだけ、パイプラインを作り直す
+	if (wasEnabled != (bloomIntensity > 0.0f) && rootSignature)
+	{
+		BuildPipelines();
+	}
 }

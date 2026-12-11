@@ -10,7 +10,9 @@ VSOutput TexVsMain(VSInput input)
     float3 worldPosition;
     
 #if defined(BILLBOARD_Y) || defined(BILLBOARD_ALL)
-    worldPosition = GetBillboardPosition(input.pos, W);
+    // userData : x = 画面内の回転 / yz = UV のずらし量(スプライトシート)
+    float3 userData = ResolveUserData_NoModel(input);
+    worldPosition = GetBillboardPosition(input.pos, W, userData.x);
 #else
     worldPosition = mul(W, float4(input.pos, 1.0f)).xyz;
 #endif
@@ -27,6 +29,13 @@ VSOutput TexVsMain(VSInput input)
     //画像のUVを四角形ポリゴンのUVに対応させるため(画像のUV座標0.4を左上に出したい、だから四角形の左上である0.0に値を変える必要がある)
     output.uv.x = uvRect.x + input.uv.x * uvRect.z;
     output.uv.y = uvRect.y + input.uv.y * uvRect.w;
+
+#ifdef INSTANCED
+    output.color *= input.instColor;
+#endif
+#if defined(BILLBOARD_Y) || defined(BILLBOARD_ALL)
+    output.uv += userData.yz;
+#endif
 
     return output;
 };

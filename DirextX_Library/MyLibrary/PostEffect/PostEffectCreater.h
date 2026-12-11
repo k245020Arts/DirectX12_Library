@@ -13,6 +13,7 @@ class ShadowMapDebug;
 class RenderPass;
 class MotionBlur;
 class Vignette;
+class ScreenCracks;
 
 class PostEffectCreater : public SingletonBase<PostEffectCreater>
 {
@@ -42,6 +43,7 @@ public:
 	FogEffect* GetFog() const { return fog; }
 	MotionBlur* GetMotionBlur() const { return motionBlur; }
 	Vignette* GetVignette() const { return vignette; }
+	ScreenCracks* GetScreenCracks() const { return screenCracks; }
 	PostEffectPipeline* GetPipeline() const { return postEffectPipeline.get(); }
 
 private:
@@ -56,6 +58,7 @@ private:
 	FogEffect* fog = nullptr;
 	MotionBlur* motionBlur =nullptr;
 	Vignette* vignette =nullptr;
+	ScreenCracks* screenCracks =nullptr;
 
 	friend class SingletonBase<PostEffectCreater>;
 

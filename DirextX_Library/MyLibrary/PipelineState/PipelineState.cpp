@@ -300,6 +300,8 @@ void PipelineState::CreateMulPipelineState()
 	desc.BlendState.AlphaToCoverageEnable = false;
 	desc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT); // 深度ステンシルはデフォルトを使う
 
+	desc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; // 半透明は深度を書き込まない
+
 	mulPipelineState = PipelineStateManager::GetInstance()->GetOrCreate(desc);
 	if (!mulPipelineState)
 	{
@@ -332,6 +334,8 @@ void PipelineState::CreateAddPipelineState()
 	desc.BlendState.AlphaToCoverageEnable = false;
 	desc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT); // 深度ステンシルはデフォルトを使う
 
+	desc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; // 半透明は深度を書き込まない
+
 	addPipelineState = PipelineStateManager::GetInstance()->GetOrCreate(desc);
 	if (!addPipelineState)
 	{
@@ -342,6 +346,9 @@ void PipelineState::CreateAddPipelineState()
 
 void PipelineState::CreateSubPipelineState()
 {
+	desc.BlendState.RenderTarget[0].BlendOp = D3D12_BLEND_OP_REV_SUBTRACT; // 背景 - 描く色
+	ApplyExtraTargetBlend();
+
 	subPipelineState = PipelineStateManager::GetInstance()->GetOrCreate(desc);
 	if (!subPipelineState)
 	{
@@ -395,6 +402,12 @@ void PipelineState::ApplyExtraTargetBlend()
 
 	for (UINT i = 1; i < renderTargetCount; ++i)
 	{
+		if (extraTargetOutput && extraTargetSameBlend)
+		{
+			desc.BlendState.RenderTarget[i] = desc.BlendState.RenderTarget[0];
+			continue;
+		}
+
 		D3D12_RENDER_TARGET_BLEND_DESC extra = {};
 
 		// 2枚目以降はブレンドしない(光らせたい色などは、そのまま上書きしたい)

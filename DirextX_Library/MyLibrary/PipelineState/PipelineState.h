@@ -48,6 +48,9 @@ public:
 	//  true        : ピクセルシェーダーの出力を書き込む(シェーダー側で SV_TARGET1~ を出力しておくこと)
 	void SetExtraTargetOutput(bool _enable) { extraTargetOutput = _enable; }
 
+	// true : 出力する2枚目以降のターゲットも、1枚目と同じブレンドにする。Create の前に呼ぶ
+	void SetExtraTargetSameBlend(bool _enable) { extraTargetSameBlend = _enable; }
+
 private:
 	bool success = false; // 生成に成功したかどうか
 	bool vsCompiled = false; // SetVS が成功したか
@@ -68,6 +71,7 @@ private:
 
 	UINT renderTargetCount = 1;       // 描画先の数(desc.NumRenderTargets と同じ)
 	bool extraTargetOutput = false;   // 2枚目以降のターゲットへ書き込むか
+	bool extraTargetSameBlend = false;
 	void ApplyExtraTargetBlend();     // 2枚目以降のターゲットのブレンド設定(書き込みマスク)を desc に反映
 
 	void CreateAlphaPipelineState(); // パイプラインステートを生成

@@ -1,5 +1,7 @@
 ﻿#include "InstanceBatch.h"
 #include "../Engine/Engine.h"
+#include "../Camera3D/Camera3D.h"
+#include <algorithm>
 #include <cfloat>
 #include <cstring>
 #include <map>
@@ -19,7 +21,7 @@ InstanceBatch::InstanceBatch(UINT _capacity)
 	capacity = _capacity > 0 ? _capacity : 1;
 	instances.reserve(capacity);
 	worldBoxes.reserve(capacity);
-	scratch.reserve(static_cast<size_t>(capacity) * 2);
+	visible.reserve(capacity);
 }
 
 InstanceBatch::~InstanceBatch()
@@ -30,7 +32,7 @@ InstanceBatch::~InstanceBatch()
 //  登録・更新
 // ---------------------------------------------------------------------------
 
-InstanceBatch::Id InstanceBatch::Add(const Matrix& _world, const Vector3& _userData)
+InstanceBatch::Id InstanceBatch::Add(const Matrix& _world, const Vector3& _userData, const Vector4& _color)
 {
 	if (instances.size() >= capacity)
 	{
@@ -41,6 +43,7 @@ InstanceBatch::Id InstanceBatch::Add(const Matrix& _world, const Vector3& _userD
 	Instance inst;
 	DirectX::XMStoreFloat4x4(&inst.world, _world);
 	inst.userData = _userData;
+	inst.color = _color;
 	inst.active = true;
 
 	instances.push_back(inst);
@@ -267,42 +270,70 @@ UINT InstanceBatch::Cull(View& _view, UINT _maxEntries, const FrustumCulling& _f
 		return 0;
 	}
 
-	scratch.clear();
+	// 並べ替えるときの、奥行きの基準
+	const bool sort = sortBackToFront && &_view == &mainView;
+	Vector3 cameraPos;
+	Vector3 forward;
+	if (sort)
+	{
+		const Camera3D* camera = Camera3D::GetInstance();
+		cameraPos = camera->GetPosition();
+		forward = (camera->GetTarget() - cameraPos).Normalize();
+	}
 
+	visible.clear();
 	for (size_t i = 0; i < instances.size(); ++i)
 	{
 		const Instance& inst = instances[i];
-		if (!inst.active)
+		if (!inst.active || !_frustum.isBoxInFrustum(worldBoxes[i]))
 		{
 			continue;
 		}
-		if (!_frustum.isBoxInFrustum(worldBoxes[i]))
+
+		float depth = 0.0f;
+		if (sort)
 		{
-			continue;
+			const Vector3 position(inst.world._41, inst.world._42, inst.world._43);
+			depth = (position - cameraPos).Dot(forward);
 		}
+		visible.emplace_back(depth, i);
+	}
+
+	if (sort)
+	{
+		// 奥から手前へ。同じ奥行きは登録順のまま(ちらつき防止)
+		std::stable_sort(visible.begin(), visible.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+	}
+
+	auto& out = _view.data;
+	out.clear();
+	for (const auto& entry : visible)
+	{
+		const Instance& inst = instances[entry.second];
 
 		InstanceGPUData data;
 		data.world = inst.world;
 		data.param = DirectX::XMFLOAT4(0.0f, inst.userData.x, inst.userData.y, inst.userData.z);
-		scratch.push_back(data);
+		data.color = inst.color;
+		out.push_back(data);
 	}
 
 	if (_withGroundShadow)
 	{
 		// 地面の影用に、同じものをもう一度。param.x = 1 が影(頂点シェーダーが影の行列を掛ける)
-		const size_t body = scratch.size();
+		const size_t body = out.size();
 		for (size_t i = 0; i < body; ++i)
 		{
-			InstanceGPUData shadowData = scratch[i];
+			InstanceGPUData shadowData = out[i];
 			shadowData.param.x = 1.0f;
-			scratch.push_back(shadowData);
+			out.push_back(shadowData);
 		}
 	}
 
-	const size_t count = scratch.size() < _maxEntries ? scratch.size() : static_cast<size_t>(_maxEntries);
-	if (count > 0)
+	const size_t count = out.size() < _maxEntries ? out.size() : static_cast<size_t>(_maxEntries);
+	for (bool& dirty : _view.dirty)
 	{
-		std::memcpy(_view.mapped[_frameIndex], scratch.data(), count * sizeof(InstanceGPUData));
+		dirty = true;
 	}
 
 	_view.drawCount = static_cast<UINT>(count);
@@ -319,18 +350,34 @@ UINT InstanceBatch::CullShadow(const FrustumCulling& _frustum, UINT _frameIndex)
 	return Cull(shadowView, capacity, _frustum, _frameIndex, false);
 }
 
-void InstanceBatch::Bind(const View& _view, ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex) const
+void InstanceBatch::Bind(View& _view, ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex)
 {
+	if (_frameIndex >= static_cast<UINT>(FRAME_BUFFER_COUNT))
+	{
+		return;
+	}
+
+	// 描画で実際に使うバッファへ、ここで転送する。
+	// (Cull は Update 中に呼ばれることがあり、その時点のフレーム番号は描画時と違う)
+	if (_view.ok && _view.dirty[_frameIndex])
+	{
+		if (_view.drawCount > 0)
+		{
+			std::memcpy(_view.mapped[_frameIndex], _view.data.data(), _view.drawCount * sizeof(InstanceGPUData));
+		}
+		_view.dirty[_frameIndex] = false;
+	}
+
 	const D3D12_VERTEX_BUFFER_VIEW views[2] = { _meshVertexBuffer, _view.view[_frameIndex] };
 	_commandList->IASetVertexBuffers(0, 2, views);
 }
 
-void InstanceBatch::BindMain(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex) const
+void InstanceBatch::BindMain(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex)
 {
 	Bind(mainView, _commandList, _meshVertexBuffer, _frameIndex);
 }
 
-void InstanceBatch::BindShadow(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex) const
+void InstanceBatch::BindShadow(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex)
 {
 	Bind(shadowView, _commandList, _meshVertexBuffer, _frameIndex);
 }
@@ -358,6 +405,7 @@ D3D12_INPUT_LAYOUT_DESC InstanceBatch::MakeInputLayout(const D3D12_INPUT_LAYOUT_
 			elements.push_back({ "INSTANCEWORLD", i, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, i * 16, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA, 1 });
 		}
 		elements.push_back({ "INSTANCEPARAM", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 64, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA, 1 });
+		elements.push_back({ "INSTANCECOLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 80, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA, 1 });
 
 		it = cache.emplace(_base.pInputElementDescs, std::move(elements)).first;
 	}

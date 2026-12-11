@@ -150,8 +150,12 @@ Vector3 ParticleEmitter::RandomShapeOffset()
 	}
 	case ParticleShape::Box:
 	{
-		ParticleEmitterSettings::Range<Vector3> shapeRange = ParticleEmitterSettings::Range(-settings.boxHalfSize, settings.boxHalfSize);
-		return shapeRange.RandomValue(random);
+		// ²‚²‚Æ‚É•Ê‚Ì—”‚ğg‚¤(Range<Vector3> ‚¾‚Æ3²‚ª“¯‚¶’l‚É‚È‚èA‘ÎŠpüã‚É•À‚Ô)
+		const Vector3& half = settings.boxHalfSize;
+		return Vector3(
+			ParticleEmitterSettings::Range<float>(-half.x, half.x).RandomValue(random),
+			ParticleEmitterSettings::Range<float>(-half.y, half.y).RandomValue(random),
+			ParticleEmitterSettings::Range<float>(-half.z, half.z).RandomValue(random));
 	}
 	default:
 		

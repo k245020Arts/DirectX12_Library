@@ -235,6 +235,12 @@
     <Filter Include="Shader\Particle">
       <UniqueIdentifier>{6f7e76ba-5f7c-494a-b1f8-79e881a8e67b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MyLibrary\PostEffect\ScreenCracks">
+      <UniqueIdentifier>{e07b126f-ef3e-4eb1-8d18-dbbdfe9e95b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\PostEffectShader\ScreenCracks">
+      <UniqueIdentifier>{46010e2e-a094-4eeb-a930-b4a6136e392c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp">
@@ -509,6 +515,9 @@
     </ClCompile>
     <ClCompile Include="MyLibrary\Particle\ParticleUpdater.cpp">
       <Filter>MyLibrary\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\PostEffect\ScreenCracks\ScreenCracks.cpp">
+      <Filter>MyLibrary\PostEffect\ScreenCracks</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -836,6 +845,9 @@
     <ClInclude Include="MyLibrary\Particle\ParticleUpdater.h">
       <Filter>MyLibrary\Particle</Filter>
     </ClInclude>
+    <ClInclude Include="MyLibrary\PostEffect\ScreenCracks\ScreenCracks.h">
+      <Filter>MyLibrary\PostEffect\ScreenCracks</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\2DBaseShader\Basic_VertexShader.hlsl">
@@ -948,6 +960,12 @@
     </FxCompile>
     <FxCompile Include="Shader\2DTextureShader\BillboardYVertexShader.hlsl">
       <Filter>Shader\2DTextureShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\2DTextureShader\BillboardPixelShader.hlsl">
+      <Filter>Shader\2DTextureShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\PostEffectBaseShader\ScreenCracks\ScreenCracksPixelShader.hlsl">
+      <Filter>Shader\PostEffectShader\ScreenCracks</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>

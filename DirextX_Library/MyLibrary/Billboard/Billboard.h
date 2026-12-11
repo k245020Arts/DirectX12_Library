@@ -17,6 +17,9 @@ struct BillboardCamera
 {
 	Vector4 billboardCameraPosition;
 	Vector4 billboardCameraUp;
+	float bloomIntensity; // 0 : Bloom ターゲットへ出力しない
+	float blendType;      // 0 : そのまま / 1 : 色にアルファを掛ける(加算・減算) / 2 : 乗算
+	Vector2 pad;
 };
 
 class Billboard : public Object3D
@@ -67,6 +70,20 @@ public:
 	void SetBlendMode(BlendState _state);
 	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
 
+	// 0 より大きいと、Bloom ターゲットにも出力する(Load の前でも後でもよい)
+	void SetBloomIntensity(float _intensity);
+
+	// 描画に必要なものが揃っているか
+	bool IsReady() const;
+
+	// インスタンシングのカリングと描画を、今すぐ行う。
+	// DetachFromManager した Billboard を、持ち主の Draw の中から描くときに使う
+	void DrawInstances();
+
+	Vector2 GetTextureSize() const;                    // 元画像の大きさ(ピクセル)
+	Vector2 GetQuadSize() const;                       // 四角形の大きさ(SetRect の大きさ)
+	const Vector4& GetUVRect() const { return uvRect; } // x,y : 開始UV / z,w : 幅と高さ
+
 	// ---------------- インスタンシング ----------------
 	// InstanceBatch を渡すと、このモデル1つが、バッチに登録された全インスタンスを描画する(使い方は InstanceBatch.h)
 	//  ・Load の前でも後でもよい。ただし SetShader より先に呼ぶこと
@@ -79,23 +96,19 @@ public:
 
 private:
 
-	// パーティクルの描画で、頂点・テクスチャ・ルートシグネチャなどを使う
-	friend class ParticleRenderer;
-
 	void Update()override;
 	void Draw()override;
 
 	void VertexMapping(const Camera3D* _camera)override;
 	void DrawMeshes(RootSignature* _rootSignature, PipelineState* _pipelineState,bool _customConstants = false);
-	void RebuildPipelinesForInstancing();
+	// 今の状態(インスタンシングの有無・ブレンド・Bloom)に合わせて、パイプラインを作る
+	void BuildPipelines();
+	std::shared_ptr<PipelineState> CreateBillboardPipeline(const wchar_t* _vsPath);
+	void UpdateInstanceBounds();
 	const wchar_t* DefaultVsPath() const;
 	D3D12_INPUT_LAYOUT_DESC CurrentInputLayout() const;
 	// ShaderSupport : カスタムシェーダー用のパイプライン情報
 	ShaderPipelineParams GetShaderPipelineParams() const override;
-
-	void SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);
-	void SetYBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint);
-	void SetAllBillBoardPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology,std::wstring _VSfilePath,std::string _VSentryPoint,std::wstring _PSfilePath,std::string _PSentryPoint);
 
 	DirectX::XMMATRIX YBillBoardMatrix(const Camera3D* _camera);
 	DirectX::XMMATRIX AllBillBoardMatrix(const Camera3D* _camera);
@@ -126,4 +139,6 @@ private:
 	bool yBillBoard;
 
 	BlendState blendState = BlendState::NO_BLEND;
+	float bloomIntensity = 1.0f;
+	bool textureFailed = false; // 画像の読み込みに失敗した(エラー表示にする)
 };

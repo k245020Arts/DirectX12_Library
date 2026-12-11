@@ -14,6 +14,8 @@ ParticleSystem::ParticleSystem()
 	billboard = std::make_unique<Billboard>();
 	billboard->DetachFromManager();
 	billboard->SetBillBoardType(false);
+	billboard->SetBlendMode(blendState);
+	billboard->SetBloomIntensity(1.0f);
 }
 
 ParticleSystem::~ParticleSystem()
@@ -28,8 +30,13 @@ ResultErrorHandle ParticleSystem::Load(const std::string& _path, UINT _maxPartic
 	maxParticles = _maxParticles > 0 ? _maxParticles : 1;
 	particles.reserve(maxParticles);
 
+	// EnableInstancing は Load の前に呼ぶ
+	renderer->Init(*billboard, static_cast<UINT>(maxParticles));
 	ResultErrorHandle result = billboard->Load(_path);
-	loaded = renderer->Init(*billboard, static_cast<UINT>(maxParticles));
+	loaded = billboard->IsReady();
+
+	const Vector2 textureSize = billboard->GetTextureSize();
+	sheetRect = Vector4(0.0f, 0.0f, textureSize.x, textureSize.y);
 
 	if (!loaded && result.IsSuccess())
 	{
@@ -46,9 +53,20 @@ void ParticleSystem::SetUpdater(std::unique_ptr<ParticleUpdater> _updater)
 	}
 }
 
+void ParticleSystem::SetBlendMode(BlendState _state)
+{
+	blendState = _state;
+	billboard->SetBlendMode(_state);
+}
+
+bool ParticleSystem::IsTransparent() const
+{
+	return billboard->IsTransparent();
+}
+
 void ParticleSystem::SetBloomIntensity(float _intensity)
 {
-	renderer->SetBloomIntensity(_intensity);
+	billboard->SetBloomIntensity(_intensity);
 }
 
 void ParticleSystem::SetBillBoardType(bool _yBillboard)
@@ -64,7 +82,8 @@ void ParticleSystem::SetRect(float _startX, float _startY, float _width, float _
 		OutputDebugStringW(L"ParticleSystem::SetRect: Load の後に呼んでください\n");
 		return;
 	}
-	billboard->SetRect(_startX, _startY, _width, _height);
+	// 実際の SetRect は、コマの大きさに分けて ParticleRenderer が行う
+	sheetRect = Vector4(_startX, _startY, _width, _height);
 }
 
 void ParticleSystem::Update()
@@ -122,5 +141,5 @@ void ParticleSystem::Draw()
 	}
 
 	const ParticleUpdaterSettings& settings = updater->GetParticleUpdaterSettings();
-	renderer->Draw(*billboard, particles, blendState, settings.sheetColumns, settings.sheetRaws);
+	renderer->Draw(*billboard, particles, settings.sheetColumns, settings.sheetRaws, sheetRect);
 }

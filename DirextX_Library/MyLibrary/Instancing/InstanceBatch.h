@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <cstdint>
+#include <utility>
 #include <vector>
 #include <d3d12.h>
 #include "../Comptr.h"
@@ -32,6 +33,11 @@
 //  ・影用(ライトカメラ)は、ライトの視錐台でカリングして、別のバッファに送る
 //  ・ボーンは全インスタンスで共有する(同じアニメーション・同じ姿勢で描かれる)
 //
+//  半透明(アルファブレンド)で描くとき
+//    batch->SetSortBackToFront(true);   // 奥のインスタンスから順に描く
+//    Billboard は SetBlendMode(BlendState::ALPHA) のとき自動で有効になるので、呼ばなくてよい
+//    (並べ替えはバッチの中だけ。別のバッチ・別のオブジェクトとは、オブジェクト単位の順になる)
+//
 //  GPU に送るデータ(InstanceGPUData)
 //    world : XMMATRIX と同じ並び(行ベクトル規約)のワールド行列
 //    param : x = 地面の影フラグ(InstanceBatch が書く。0 or 1)、y / z / w = ユーザーデータ(自由)
@@ -43,8 +49,9 @@ struct InstanceGPUData
 {
 	DirectX::XMFLOAT4X4 world; // INSTANCEWORLD0〜3
 	DirectX::XMFLOAT4 param;   // INSTANCEPARAM
+	DirectX::XMFLOAT4 color;   // INSTANCECOLOR
 };
-static_assert(sizeof(InstanceGPUData) == 80, "InstanceGPUData のサイズは入力レイアウトと合わせること");
+static_assert(sizeof(InstanceGPUData) == 96, "InstanceGPUData のサイズは入力レイアウトと合わせること");
 
 class InstanceBatch
 {
@@ -58,7 +65,7 @@ public:
 
 	// ---------------- 登録・更新(CPU側) ----------------
 	// 満杯のときは InvalidId
-	Id Add(const Matrix& _world, const Vector3& _userData = Vector3());
+	Id Add(const Matrix& _world, const Vector3& _userData = Vector3(), const Vector4& _color = Vector4(1.0f, 1.0f, 1.0f, 1.0f));
 	Id Add(const Transform& _transform, const Vector3& _userData = Vector3());
 
 	bool SetWorld(Id _id, const Matrix& _world);
@@ -74,6 +81,10 @@ public:
 	UINT GetCount() const { return static_cast<UINT>(instances.size()); }
 	UINT GetCapacity() const { return capacity; }
 
+	// true : 画面内のインスタンスを、カメラから遠い順に並べて描く(半透明用。影の描画は並べ替えない)
+	void SetSortBackToFront(bool _enable) { sortBackToFront = _enable; }
+	bool IsSortBackToFront() const { return sortBackToFront; }
+
 	// ---------------- 境界(カリング用) ----------------
 	// モデル1個ぶんのローカルAABB。FBXModel / Polygon3D の EnableInstancing が自動で設定する。
 	// 設定されていないと、そのインスタンスは常に「見える」扱いになる
@@ -87,7 +98,7 @@ public:
 	const FrustumCulling::BoundingBox& GetWholeBounds();
 
 	// ---------------- 毎フレーム(描画側が呼ぶ) ----------------
-	// 画面内のインスタンスだけを GPU のバッファに詰める。戻り値は、DrawIndexedInstanced に渡す数。
+	// 画面内のインスタンスだけを集める(GPU のバッファへの転送は Bind のとき)。戻り値は、DrawIndexedInstanced に渡す数。
 	//   _groundShadow が true のとき、同じ数だけ「地面の影用」のデータを後ろに足す(戻り値は2倍)
 	UINT CullMain(const FrustumCulling& _frustum, UINT _frameIndex, bool _groundShadow);
 	// 影の描画用(ライトの視錐台)。地面の影は足さない
@@ -97,8 +108,8 @@ public:
 	UINT GetShadowDrawCount() const { return shadowView.drawCount; }
 
 	// スロット0 = メッシュの頂点バッファ、スロット1 = インスタンスのバッファ として設定する
-	void BindMain(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex) const;
-	void BindShadow(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex) const;
+	void BindMain(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex);
+	void BindShadow(ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex);
 
 	// 元の入力レイアウトに、インスタンス用の入力(スロット1)を足したレイアウトを返す。
 	// 同じ _base からは、いつも同じ配列を指すレイアウトが返る(PSO に渡してよい)
@@ -112,6 +123,7 @@ private:
 	{
 		DirectX::XMFLOAT4X4 world;
 		Vector3 userData;
+		Vector4 color;
 		bool active = true;
 	};
 
@@ -124,11 +136,13 @@ private:
 		bool created = false;
 		bool ok = false;
 		UINT drawCount = 0;
+		std::vector<InstanceGPUData> data;      // 今回描く分(CPU側)
+		bool dirty[FRAME_BUFFER_COUNT] = {};    // まだ転送していないバッファ
 	};
 
 	bool EnsureBuffers(View& _view, UINT _maxEntries);
 	UINT Cull(View& _view, UINT _maxEntries, const FrustumCulling& _frustum, UINT _frameIndex, bool _withGroundShadow);
-	void Bind(const View& _view, ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex) const;
+	void Bind(View& _view, ID3D12GraphicsCommandList* _commandList, const D3D12_VERTEX_BUFFER_VIEW& _meshVertexBuffer, UINT _frameIndex);
 	void UpdateWorldBox(size_t _index);
 	void UpdateAllWorldBoxes();
 
@@ -145,5 +159,6 @@ private:
 
 	View mainView;
 	View shadowView;
-	std::vector<InstanceGPUData> scratch; // GPU(書き込み専用メモリ)を読まないための作業用
+	std::vector<std::pair<float, size_t>> visible; // 画面内のもの(奥行き, 番号)
+	bool sortBackToFront = false;
 };
