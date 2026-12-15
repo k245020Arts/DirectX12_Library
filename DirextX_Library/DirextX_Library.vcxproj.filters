@@ -531,6 +531,12 @@
     <ClCompile Include="MyLibrary\Scene\Player\Player.cpp">
       <Filter>MyLibrary\Scene\Player</Filter>
     </ClCompile>
+    <ClCompile Include="MyLibrary\Collision\ModelCollider.cpp">
+      <Filter>MyLibrary\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="MyLibrary\Collision\PolygonCollider.cpp">
+      <Filter>MyLibrary\Collision</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MyLibrary\assimp\AssimpLoader.h">
@@ -865,6 +871,15 @@
     </ClInclude>
     <ClInclude Include="MyLibrary\Scene\Player\Player.h">
       <Filter>MyLibrary\Scene\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Collision\CollisionMesh.h">
+      <Filter>MyLibrary\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Collision\ModelCollider.h">
+      <Filter>MyLibrary\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="MyLibrary\Collision\PolygonCollider.h">
+      <Filter>MyLibrary\Collision</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -171,7 +171,7 @@ ResultErrorHandle::ErrorCode AssimpLoader::Load(const ImportSettings& setting, M
             LoadMetallicTexture(setting.filename, meshes[i], pMaterial, materialSettings, settingsDirty);
             LoadRoughnessTexture(setting.filename, meshes[i], pMaterial, materialSettings, settingsDirty);
             LoadAOTexture(setting.filename, meshes[i], pMaterial, materialSettings, settingsDirty);
-            
+
         }
     }
 
@@ -881,22 +881,6 @@ void AssimpLoader::ApplyStaticMeshNodeTransforms(ModelData& model)
 
     const size_t meshCount = model.meshes.size();
 
-    // 各メッシュが所属するノードを記録する
-    std::vector<int> meshNodeIndices(meshCount, -1);
-
-    for (size_t nodeIndex = 0; nodeIndex < model.nodes.size(); ++nodeIndex)
-    {
-        const NodeData& node = model.nodes[nodeIndex];
-
-        for (uint32_t meshIndex : node.meshIndices)
-        {
-            if (meshIndex >= meshCount)
-                continue;
-
-            meshNodeIndices[meshIndex] = static_cast<int>(nodeIndex);
-        }
-    }
-
     // ノードのグローバル変換を計算する
     std::vector<DirectX::XMMATRIX> globalTransforms(model.nodes.size(), DirectX::XMMatrixIdentity());
 
@@ -920,51 +904,88 @@ void AssimpLoader::ApplyStaticMeshNodeTransforms(ModelData& model)
 
     calculateGlobal(calculateGlobal, model.rootNodeIndex, DirectX::XMMatrixIdentity());
 
-    // ボーンを持たないメッシュだけ、ノード変換を頂点に焼き込む
-    for (size_t meshIndex = 0; meshIndex < meshCount; ++meshIndex)
+    // 同じメッシュを複数のノードが使う場合があるので、ノードごとに複製して焼き込む
+    std::vector<Mesh> result;
+    std::vector<bool> used(meshCount, false);
+    std::vector<int> skinnedIndices(meshCount, -1);
+
+    for (size_t nodeIndex = 0; nodeIndex < model.nodes.size(); ++nodeIndex)
     {
-        Mesh& mesh = model.meshes[meshIndex];
-
-        if (mesh.hasBones)
-            continue;
-
-        const int nodeIndex = meshNodeIndices[meshIndex];
-
-        if (nodeIndex < 0)
-            continue;
-
-        const DirectX::XMMATRIX nodeWorld =
-            globalTransforms[nodeIndex];
-
-        // 法線用の逆転置行列
-        const DirectX::XMMATRIX normalMatrix = DirectX::XMMatrixTranspose(DirectX::XMMatrixInverse(nullptr, nodeWorld));
-
-        for (auto& vertex : mesh.Vertices)
+        for (uint32_t& meshIndex : model.nodes[nodeIndex].meshIndices)
         {
-            // position / normal / tangent は実際のメンバー名に合わせる
-            DirectX::XMVECTOR position = DirectX::XMLoadFloat3(&vertex.position);
+            if (meshIndex >= meshCount)
+                continue;
 
-            position = DirectX::XMVector3TransformCoord(position, nodeWorld);
+            used[meshIndex] = true;
+            const Mesh& source = model.meshes[meshIndex];
 
-            DirectX::XMStoreFloat3(&vertex.position, position);
+            // ボーンを持つメッシュは、今まで通り1つだけ残して焼き込まない
+            if (source.hasBones)
+            {
+                if (skinnedIndices[meshIndex] < 0)
+                {
+                    skinnedIndices[meshIndex] = static_cast<int>(result.size());
+                    result.push_back(source);
+                }
+                meshIndex = static_cast<uint32_t>(skinnedIndices[meshIndex]);
+                continue;
+            }
 
-            DirectX::XMVECTOR normal = DirectX::XMLoadFloat3(&vertex.normal);
+            Mesh mesh = source; // 複製してから変換する
 
-            normal = DirectX::XMVector3TransformNormal(normal, normalMatrix);
+            const DirectX::XMMATRIX nodeWorld = globalTransforms[nodeIndex];
 
-            normal = DirectX::XMVector3Normalize(normal);
+            // 法線用の逆転置行列
+            const DirectX::XMMATRIX normalMatrix = DirectX::XMMatrixTranspose(DirectX::XMMatrixInverse(nullptr, nodeWorld));
 
-            DirectX::XMStoreFloat3(&vertex.normal, normal);
+            for (auto& vertex : mesh.Vertices)
+            {
+                // position / normal / tangent は実際のメンバー名に合わせる
+                DirectX::XMVECTOR position = DirectX::XMLoadFloat3(&vertex.position);
 
-            DirectX::XMVECTOR tangent = DirectX::XMLoadFloat4(&vertex.tangent);
-            const float tangentW = vertex.tangent.w;                    // 元の符号を退避
+                position = DirectX::XMVector3TransformCoord(position, nodeWorld);
 
-            tangent = DirectX::XMVector3TransformNormal(tangent, nodeWorld);
-            tangent = DirectX::XMVector3Normalize(tangent);
+                DirectX::XMStoreFloat3(&vertex.position, position);
 
-            DirectX::XMFLOAT3 t3;
-            DirectX::XMStoreFloat3(&t3, tangent);
-            vertex.tangent = Vector4(t3.x, t3.y, t3.z, tangentW);       // w を復元
+                DirectX::XMVECTOR normal = DirectX::XMLoadFloat3(&vertex.normal);
+
+                normal = DirectX::XMVector3TransformNormal(normal, normalMatrix);
+
+                normal = DirectX::XMVector3Normalize(normal);
+
+                DirectX::XMStoreFloat3(&vertex.normal, normal);
+
+                DirectX::XMVECTOR tangent = DirectX::XMLoadFloat4(&vertex.tangent);
+                const float tangentW = vertex.tangent.w;                    // 元の符号を退避
+
+                tangent = DirectX::XMVector3TransformNormal(tangent, nodeWorld);
+                tangent = DirectX::XMVector3Normalize(tangent);
+
+                DirectX::XMFLOAT3 t3;
+                DirectX::XMStoreFloat3(&t3, tangent);
+                vertex.tangent = Vector4(t3.x, t3.y, t3.z, tangentW);       // w を復元
+            }
+
+            // 反転（マイナスの拡大）されたノードは、三角形の向きも戻す
+            if (DirectX::XMVectorGetX(DirectX::XMMatrixDeterminant(nodeWorld)) < 0.0f)
+            {
+                for (size_t k = 0; k + 2 < mesh.Indices.size(); k += 3)
+                {
+                    std::swap(mesh.Indices[k + 1], mesh.Indices[k + 2]);
+                }
+            }
+
+            meshIndex = static_cast<uint32_t>(result.size());
+            result.push_back(std::move(mesh));
         }
     }
+
+    // どのノードからも使われていないメッシュは、そのまま残す
+    for (size_t i = 0; i < meshCount; ++i)
+    {
+        if (!used[i])
+            result.push_back(model.meshes[i]);
+    }
+
+    model.meshes = std::move(result);
 }

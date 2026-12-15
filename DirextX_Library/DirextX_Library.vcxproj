@@ -167,6 +167,8 @@
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp" />
     <ClCompile Include="MyLibrary\Billboard\Billboard.cpp" />
     <ClCompile Include="MyLibrary\Camera3D\Camera3D.cpp" />
+    <ClCompile Include="MyLibrary\Collision\ModelCollider.cpp" />
+    <ClCompile Include="MyLibrary\Collision\PolygonCollider.cpp" />
     <ClCompile Include="MyLibrary\Collision\PolygonCollision.cpp" />
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBuffer.cpp" />
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPage.cpp" />
@@ -265,6 +267,9 @@
     <ClInclude Include="MyLibrary\assimp\AssimpLoader.h" />
     <ClInclude Include="MyLibrary\Billboard\Billboard.h" />
     <ClInclude Include="MyLibrary\Camera3D\Camera3D.h" />
+    <ClInclude Include="MyLibrary\Collision\CollisionMesh.h" />
+    <ClInclude Include="MyLibrary\Collision\ModelCollider.h" />
+    <ClInclude Include="MyLibrary\Collision\PolygonCollider.h" />
     <ClInclude Include="MyLibrary\Collision\PolygonCollision.h" />
     <ClInclude Include="MyLibrary\Comptr.h" />
     <ClInclude Include="MyLibrary\ConstBuffer\ConstBuffer.h" />

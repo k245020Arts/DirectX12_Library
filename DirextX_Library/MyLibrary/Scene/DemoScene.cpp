@@ -26,17 +26,21 @@
 #include "../Particle/ParticleSystem.h"
 #include "../Collision/PolygonCollision.h"
 #include "Player/Player.h"
+#include "../Collision/ModelCollider.h"
+#include "../Collision/PolygonCollider.h"
 
 DemoScene::DemoScene()
 {
 	//plane = new FBXModel();
 	//plane->Load("data/planeNormal3.fbx");
-	////plane->Load("data/DemoScene/Maps_1_Show.fbx");
+	////plane->Load("data/DemoScene/Map1.fbx");
 	//plane->GetTransform().position = Vector3(0.f, 0.f, 0.f);
 	//plane->GetTransform().rotation = Vector3(0.0f, 0.f, 0.f);
 	//plane->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
 	//plane->SetColor(WHITE);
 	//plane->EnableToSpecularMap(false);
+
+	/*floorCollider = std::make_unique<ModelCollider>(plane);*/
 
 	ShadowMapCreater::GetInstance()->SetUseShadowMap(false, 2048, 2048);
 	ShadowMapCreater::GetInstance()->SetFollowCamera(true);
@@ -75,7 +79,7 @@ DemoScene::DemoScene()
 		{
 			DeltaTime::GetInstance()->TimeMeasurementStart();
 			Transform t;
-			t.position = Vector3(i * 70.0f - 300.0f, 20.0f, j * 70.0f - 300.0f);
+			t.position = Vector3(i * 70.0f - 300.0f, 80.0f, j * 70.0f - 300.0f);
 
 			grassPositions.push_back(t.position);
 			grassBatch->Add(t);
@@ -233,15 +237,18 @@ DemoScene::DemoScene()
 
 	box = new Box3D();
 
-	box->GetTransform().position = Vector3();
+	box->GetTransform().position = Vector3(0.0f,-50.0f,0.0f);
 	box->GetTransform().rotation = Vector3();
-	box->GetTransform().scale = Vector3(10, 1, 10);
+	box->GetTransform().scale = Vector3(100, 1, 100);
 
 	box1 = new Box3D();
 
 	box1->GetTransform().position = Vector3(100,0,200);
 	box1->GetTransform().rotation = Vector3(90.0f * DegToRad,0.0f,0.0f);
 	box1->GetTransform().scale = Vector3(1, 10, 10);
+
+	boxCollider = std::make_unique<PolygonCollider>(box);
+	box1Collider = std::make_unique<PolygonCollider>(box1);
 }
 
 DemoScene::~DemoScene()
@@ -252,6 +259,7 @@ DemoScene::~DemoScene()
 void DemoScene::Update()
 {
 	player->Update();
+	//floorCollider->Update();
 	// 時間更新
 	grassTime += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
 
@@ -300,7 +308,7 @@ void DemoScene::Update()
 	{
 		playerPosition.z += 1.0f;
 		auto* boom = new ParticleSystem();
-		boom->Load("data/Brust.png", 100);
+		boom->Load("data/waterEffect.png", 100);
 		boom->GetTransform().position = playerPosition;
 
 		// Emitter設定
@@ -310,25 +318,25 @@ void DemoScene::Update()
 		emitter.shape = ParticleShape::Sphere;
 		emitter.sphereRadius = 10.0f;
 		emitter.direction = Vector3(0.0f, 1.0f, 0.0f);
-		emitter.spreadAngle = 80.0f;
-		emitter.speed.minimum = 300.0f;
-		emitter.speed.maximum = 800.0f;
+		emitter.spreadAngle = 120.0f;
+		emitter.speed.minimum = 100.0f;
+		emitter.speed.maximum = 300.0f;
 		emitter.lifeTime.minimum = 0.5f;
 		emitter.lifeTime.maximum = 1.5f;
 		emitter.size.minimum = 3.0f;
 		emitter.size.maximum = 10.0f;
 		emitter.startColor = Color::RGBToVector4(SKY_BLUE);
-		emitter.endColor = Color::RGBToVector4(SKY_BLUE);
+		emitter.endColor = Color::RGBToVector4(Rgb(135, 206, 235, 0));
 
 		// Updater設定
 		auto& updater = boom->GetUpdater().GetParticleUpdaterSettings();
-		updater.gravity = Vector3(0.0f, -800.0f, 0.0f);
+		updater.gravity = Vector3(0.0f, -300.0f, 0.0f);
 		updater.drag = 0.1f;
 		// 描画設定
 		boom->SetAutoDestroy(true);
 		boom->SetBlendMode(BlendState::ADD);
 		// 一度に発生
-		boom->Burst(100);
+		boom->Burst(10);
 	}
 
 	inRiver = RiverSplash::IsInStraightRiver(water->GetTransform().position, 90.0f, 1000, 1000, playerPosition, river->GetTransform().position.y);
@@ -336,15 +344,14 @@ void DemoScene::Update()
 
 	Vector3 center = Vector3(0.0f, 50.0f, 0.0f) + playerPosition;
 	Vector3 before = center;
-	if (PolygonCollision::ResolveSphere(box1, center, 50.0f))
+	if (PolygonCollision::ResolveSphere(box1Collider.get(), center, 50.0f))
 	{
 		const Vector3 push = center - before;
-		//grounded = push.y > 0.0f && push.y >= push.Size() * 0.7f; // 約45度までを地面扱い
 		playerPosition = center - Vector3(0.0f, 50.0f, 0.0f);
 	}
 
 
-	player->IsGround(box);
+	player->IsGround(boxCollider.get());
 
 	MoveCamera();
 }

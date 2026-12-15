@@ -1389,3 +1389,9 @@ void FBXModel::SetColor(const Vector3& _color)
 
 	baseColor = _color;
 }
+
+const std::vector<Matrix>& FBXModel::GetBoneMatrices() const
+{
+	static const std::vector<Matrix> empty;
+	return animator ? animator->GetBoneMatrices() : empty;
+}

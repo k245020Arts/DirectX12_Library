@@ -4,6 +4,7 @@
 #include "../../Time/DeltaTime.h"
 #include "../../Helper/Matrix/MatrixHelper.h"
 #include "../../Collision/PolygonCollision.h"
+#include "../../Collision/PolygonCollider.h"
 
 Player::Player()
 {
@@ -32,17 +33,17 @@ void Player::Update()
 	auto* input = InputManager::GetInstance();
 
 	const bool dash = input->GetKeyInput(KeyCode::Shift);
-	speedUP = dash ? 2.0f : 0.0f;
-	const float speed = 2.0f + speedUP;
+	speedUP = dash ? 10.0f : 0.0f;
+	const float speed = 6.0f + speedUP;
 
 	Matrix matrix = Matrix::Rotation(player->GetTransform().rotation);
 
 	bool isMove = false;
 	auto move = [&](const Vector3& direction)
-		{
-			isMove = true;
-			player->GetTransform().position += matrix.TransformDirection(direction);
-		};
+	{
+		isMove = true;
+		player->GetTransform().position += matrix.TransformDirection(direction);
+	};
 
 	if (input->GetKeyInput(KeyCode::W)) move(Vector3(0.0f, 0.0f, speed));
 	if (input->GetKeyInput(KeyCode::A)) move(Vector3(-speed, 0.0f, 0.0f));
@@ -59,9 +60,13 @@ void Player::Update()
 		player->PlayAnimation(1, true, 0.2f);
 	}
 	if (input->GetKeyInput(KeyCode::Z)) player->GetTransform().position = Vector3(0, 200, 0);
+
+	/*Camera3D::GetInstance()->SetTarget(player->GetTransform().position);
+	Camera3D::GetInstance()->SetPosition(player->GetTransform().position + matrix.TransformDirection(Vector3(0.0f, 600.0f, -800.0f)));*/
+
 }
 
-bool Player::IsGround(Polygon3D* _polygon)
+bool Player::IsGround(CollisionMesh* _collider)
 {
 	const float deltaTime = DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
 	velocityY -= gravity * deltaTime;
@@ -78,7 +83,7 @@ bool Player::IsGround(Polygon3D* _polygon)
 		const Vector3 origin = position + Vector3(0.0f, stepHeight, 0.0f);
 		float distance = 0.0f;
 
-		if (PolygonCollision::Raycast(_polygon, origin, Vector3(0.0f, -1.0f, 0.0f),
+		if (PolygonCollision::Raycast(_collider, origin, Vector3(0.0f, -1.0f, 0.0f),
 			stepHeight - move + snap, distance))
 		{
 			position.y = origin.y - distance; // ínñ ÇÃçÇÇ≥Ç…çáÇÌÇπÇÈ

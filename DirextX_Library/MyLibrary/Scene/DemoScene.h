@@ -23,6 +23,8 @@ class Shader;
 class InstanceBatch;
 class RiverSplash;
 class Player;
+class PolygonCollider;
+class ModelCollider;
 
 class DemoScene
 {
@@ -73,4 +75,8 @@ private:
 
 	Box3D* box;
 	Box3D* box1;
+
+	std::unique_ptr<PolygonCollider> boxCollider;  // box（地面）用
+	std::unique_ptr<PolygonCollider> box1Collider; // box1（壁）用
+	std::unique_ptr<ModelCollider> floorCollider; // box1（壁）用
 };

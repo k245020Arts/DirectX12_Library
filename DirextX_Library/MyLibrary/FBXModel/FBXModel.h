@@ -222,6 +222,10 @@ public:
 
 	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
 
+	const std::vector<Mesh>& GetMeshes() const { return modelData.meshes; }
+	const std::vector<Matrix>& GetBoneMatrices() const;
+	Matrix GetWorldMatrix() const { return BuildWorldMatrix(); }
+
 private:
 
 	using ConstantPtr = std::vector<std::shared_ptr<ConstBuffer>>;
@@ -272,6 +276,8 @@ private:
 	}
 
 	void Init();
+
+	
 
 	// インスタンシングの有無で変わるもの(入力レイアウトと、頂点シェーダー)
 	D3D12_INPUT_LAYOUT_DESC CurrentInputLayout() const;

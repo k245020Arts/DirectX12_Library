@@ -3,7 +3,8 @@
 #include "../../Helper/Vector/VectorHelper.h"
 
 class FBXModel;
-class Polygon3D;
+class PolygonCollider;
+class CollisionMesh;
 
 class Player
 {
@@ -15,7 +16,7 @@ public:
 	void Update();
 
 	// 重力をかけて、_polygon の上に着地させる。接地していれば true
-	bool IsGround(Polygon3D* _polygon);
+	bool IsGround(CollisionMesh* _collider);
 
 	bool IsHitGrass(const std::vector<Vector3>& _pos, float _dist);
 

@@ -35,25 +35,12 @@ public:
 
 	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
 
-	// ワールド座標の三角形を1枚ずつ f(a, b, c) に渡す
-	template<class F>
-	void ForEachWorldTriangle(F&& f) const
+	// 当たり判定用
+	const std::vector<Vertex>& GetVertices() const { return vertices; }
+	const std::vector<uint32_t>& GetCollisionIndices() const { return collisionIndices; }
+	Matrix GetWorldMatrix() const
 	{
-		const Matrix world = Matrix::Scale(transform.scale) * Matrix::Rotation(transform.rotation) * Matrix::Translation(transform.position);
-
-		for (size_t i = 0; i + 2 < collisionIndices.size(); i += 3)
-		{
-			const Vector3 a = world.TransformPoint(vertices[collisionIndices[i]].position);
-			const Vector3 b = world.TransformPoint(vertices[collisionIndices[i + 1]].position);
-			const Vector3 c = world.TransformPoint(vertices[collisionIndices[i + 2]].position);
-
-			// 面積ゼロの三角形は飛ばす
-			const Vector3 n = (b - a).Cross(c - a);
-			if (n.Dot(n) < 1e-8f) 
-				continue;
-
-			f(a, b, c);
-		}
+		return Matrix::Scale(transform.scale) * Matrix::Rotation(transform.rotation) * Matrix::Translation(transform.position);
 	}
 
 protected:

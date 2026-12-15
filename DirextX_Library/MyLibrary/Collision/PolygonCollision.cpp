@@ -1,5 +1,5 @@
 #include "PolygonCollision.h"
-#include "../Primitives/Polygon3D.h"
+#include "CollisionMesh.h"
 #include <DirectXCollision.h>
 
 Vector3 PolygonCollision::ClosestPointOnTriangle(const Vector3& p, const Vector3& a, const Vector3& b, const Vector3& c)
@@ -32,40 +32,44 @@ Vector3 PolygonCollision::ClosestPointOnTriangle(const Vector3& p, const Vector3
 	return a + ab * (vb * denom) + ac * (vc * denom);
 }
 
-bool PolygonCollision::ResolveSphere(const Polygon3D* polygon, Vector3& center, float radius)
+bool PolygonCollision::ResolveSphere(const CollisionMesh* mesh, Vector3& center, float radius)
 {
-	if (polygon == nullptr) return false;
+	if (mesh == nullptr)
+	{
+		return false;
+	}
+		
 	bool hit = false;
 	
 
-	polygon->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
+	mesh->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
 	{
-			const Vector3 diff = center - ClosestPointOnTriangle(center, a, b, c);
-			const float distSq = diff.Dot(diff);
-			if (distSq >= radius * radius) 
-				return; // 次の三角形へ
+		const Vector3 diff = center - ClosestPointOnTriangle(center, a, b, c);
+		const float distSq = diff.Dot(diff);
+		if (distSq >= radius * radius) 
+			return; // 次の三角形へ
 
-			hit = true;
-			const float dist = std::sqrt(distSq);
+		hit = true;
+		const float dist = std::sqrt(distSq);
 
-			if (dist > 1e-6f)
-			{
-				center = center + diff * ((radius - dist) / dist);
-			}
-			else
-			{
-				// 中心が面の上にある場合は、面の法線方向へ押し出す
-				Vector3 n = (b - a).Cross(c - a);
-				center = center + n * (radius / std::sqrt(n.Dot(n)));
-			}
+		if (dist > 1e-6f)
+		{
+			center = center + diff * ((radius - dist) / dist);
+		}
+		else
+		{
+			// 中心が面の上にある場合は、面の法線方向へ押し出す
+			Vector3 n = (b - a).Cross(c - a);
+			center = center + n * (radius / std::sqrt(n.Dot(n)));
+		}
 	});
 
 	return hit;
 }
 
-bool PolygonCollision::Raycast(const Polygon3D* polygon, const Vector3& origin, const Vector3& direction, float maxDistance, float& outDistance)
+bool PolygonCollision::Raycast(const CollisionMesh* mesh, const Vector3& origin, const Vector3& direction, float maxDistance, float& outDistance)
 {
-	if (polygon == nullptr) return false;
+	if (mesh == nullptr) return false;
 
 	const DirectX::XMVECTOR o = DirectX::XMLoadFloat3(&origin);
 	const DirectX::XMVECTOR d = DirectX::XMLoadFloat3(&direction);
@@ -73,7 +77,7 @@ bool PolygonCollision::Raycast(const Polygon3D* polygon, const Vector3& origin, 
 	bool hit = false;
 	float nearest = maxDistance;
 
-	polygon->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
+	mesh->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
 	{
 		float dist = 0.0f;
 		if (DirectX::TriangleTests::Intersects(o, d,
@@ -90,13 +94,14 @@ bool PolygonCollision::Raycast(const Polygon3D* polygon, const Vector3& origin, 
 	return hit;
 }
 
-bool PolygonCollision::OverlapSphere(const Polygon3D* polygon, const Vector3& center, float radius)
+bool PolygonCollision::OverlapSphere(const CollisionMesh* mesh, const Vector3& center, float radius)
 {
-	if (polygon == nullptr) return false;
+	if (mesh == nullptr)
+		return false;
 
 	bool hit = false;
 
-	polygon->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
+	mesh->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
 	{
 		if (hit) return; // 1枚当たれば残りは調べない
 
