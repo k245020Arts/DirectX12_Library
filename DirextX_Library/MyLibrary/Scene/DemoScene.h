@@ -22,6 +22,7 @@ class Billboard;
 class Shader;
 class InstanceBatch;
 class RiverSplash;
+class Player;
 
 class DemoScene
 {
@@ -41,9 +42,8 @@ private:
 	FBXModel* river = nullptr;
 	std::vector<Vector3> grassPositions; // プレイヤーとの接触判定用
 	FBXModel* plane;
-	FBXModel* player;
+	Player* player;
 
-	float speedUP;
 	float cameraYaw;
 	float cameraPitch;
 
@@ -70,4 +70,7 @@ private:
 	std::shared_ptr<InstanceBatch> testInstance;
 
 	float counter;
+
+	Box3D* box;
+	Box3D* box1;
 };

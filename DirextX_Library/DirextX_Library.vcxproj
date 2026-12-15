@@ -167,6 +167,7 @@
     <ClCompile Include="MyLibrary\assimp\AssimpLoader.cpp" />
     <ClCompile Include="MyLibrary\Billboard\Billboard.cpp" />
     <ClCompile Include="MyLibrary\Camera3D\Camera3D.cpp" />
+    <ClCompile Include="MyLibrary\Collision\PolygonCollision.cpp" />
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBuffer.cpp" />
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPage.cpp" />
     <ClCompile Include="MyLibrary\ConstBuffer\ConstBufferPool.cpp" />
@@ -219,6 +220,7 @@
     <ClCompile Include="MyLibrary\RootSignature\RootSignature.cpp" />
     <ClCompile Include="MyLibrary\RootSignature\RootSignatureManager.cpp" />
     <ClCompile Include="MyLibrary\Scene\DemoScene.cpp" />
+    <ClCompile Include="MyLibrary\Scene\Player\Player.cpp" />
     <ClCompile Include="MyLibrary\Scene\Scene.cpp" />
     <ClCompile Include="MyLibrary\ShaderStruct\ShaderStruct.cpp" />
     <ClCompile Include="MyLibrary\Shader\Shader.cpp" />
@@ -263,6 +265,7 @@
     <ClInclude Include="MyLibrary\assimp\AssimpLoader.h" />
     <ClInclude Include="MyLibrary\Billboard\Billboard.h" />
     <ClInclude Include="MyLibrary\Camera3D\Camera3D.h" />
+    <ClInclude Include="MyLibrary\Collision\PolygonCollision.h" />
     <ClInclude Include="MyLibrary\Comptr.h" />
     <ClInclude Include="MyLibrary\ConstBuffer\ConstBuffer.h" />
     <ClInclude Include="MyLibrary\ConstBuffer\ConstBufferPage.h" />
@@ -328,6 +331,7 @@
     <ClInclude Include="MyLibrary\RootSignature\RootSignature.h" />
     <ClInclude Include="MyLibrary\RootSignature\RootSignatureManager.h" />
     <ClInclude Include="MyLibrary\Scene\DemoScene.h" />
+    <ClInclude Include="MyLibrary\Scene\Player\Player.h" />
     <ClInclude Include="MyLibrary\Scene\Scene.h" />
     <ClInclude Include="MyLibrary\ShaderStruct\ShaderStruct.h" />
     <ClInclude Include="MyLibrary\Shader\Shader.h" />

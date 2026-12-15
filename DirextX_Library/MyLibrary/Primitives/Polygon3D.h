@@ -35,6 +35,27 @@ public:
 
 	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
 
+	// ワールド座標の三角形を1枚ずつ f(a, b, c) に渡す
+	template<class F>
+	void ForEachWorldTriangle(F&& f) const
+	{
+		const Matrix world = Matrix::Scale(transform.scale) * Matrix::Rotation(transform.rotation) * Matrix::Translation(transform.position);
+
+		for (size_t i = 0; i + 2 < collisionIndices.size(); i += 3)
+		{
+			const Vector3 a = world.TransformPoint(vertices[collisionIndices[i]].position);
+			const Vector3 b = world.TransformPoint(vertices[collisionIndices[i + 1]].position);
+			const Vector3 c = world.TransformPoint(vertices[collisionIndices[i + 2]].position);
+
+			// 面積ゼロの三角形は飛ばす
+			const Vector3 n = (b - a).Cross(c - a);
+			if (n.Dot(n) < 1e-8f) 
+				continue;
+
+			f(a, b, c);
+		}
+	}
+
 protected:
 
 	void Update()override;
@@ -73,6 +94,7 @@ protected:
 	UINT polygonSize = 0;
 
 	std::vector<Vertex>vertices;
+	std::vector<uint32_t> collisionIndices; // 判定用（常に塗りつぶし用の並び）
 
 	D3D12_PRIMITIVE_TOPOLOGY drawType;
 
@@ -92,4 +114,6 @@ protected:
 	std::unique_ptr<PipelineState> shadowPipelineState;
 
 	BlendState blendState = BlendState::NO_BLEND;
+
+	
 };

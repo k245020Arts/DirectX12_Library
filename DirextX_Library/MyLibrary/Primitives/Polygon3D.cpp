@@ -211,6 +211,7 @@ void Polygon3D::Init(const std::vector<Vertex>& _vertices, const std::vector<uin
 	SetShadowPipelineState();
 	CalculateBoundingBox();
 	uvRect = { 0.0f,0.0f,1.0f,1.0f };
+	collisionIndices = _indices;
 }
 
 void Polygon3D::SetPipelineState(D3D12_PRIMITIVE_TOPOLOGY_TYPE topology, std::wstring _VSfilePath, std::string _VSentryPoint, std::wstring _PSfilePath, std::string _PSentryPoint)

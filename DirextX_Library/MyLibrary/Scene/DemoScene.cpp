@@ -24,32 +24,24 @@
 #include "../Shadow/ShadowMapCreater.h"
 #include "../../Shader/Water/RiverSplash.h"
 #include "../Particle/ParticleSystem.h"
+#include "../Collision/PolygonCollision.h"
+#include "Player/Player.h"
 
 DemoScene::DemoScene()
 {
-	plane = new FBXModel();
-	plane->Load("data/planeNormal3.fbx");
-	//plane->Load("data/DemoScene/Maps_1_Show.fbx");
-	plane->GetTransform().position = Vector3(0.f, 0.f, 0.f);
-	plane->GetTransform().rotation = Vector3(0.0f, 0.f, 0.f);
-	plane->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
-	plane->SetColor(WHITE);
-	plane->EnableToSpecularMap(false);
+	//plane = new FBXModel();
+	//plane->Load("data/planeNormal3.fbx");
+	////plane->Load("data/DemoScene/Maps_1_Show.fbx");
+	//plane->GetTransform().position = Vector3(0.f, 0.f, 0.f);
+	//plane->GetTransform().rotation = Vector3(0.0f, 0.f, 0.f);
+	//plane->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
+	//plane->SetColor(WHITE);
+	//plane->EnableToSpecularMap(false);
 
 	ShadowMapCreater::GetInstance()->SetUseShadowMap(false, 2048, 2048);
 	ShadowMapCreater::GetInstance()->SetFollowCamera(true);
 
-	player = new FBXModel();
-
-	player->Load(L"data/Walking.fbx", false, true);
-
-
-	player->LoadAnimation(L"data/Idle.fbx");
-	player->LoadAnimation(L"data/Fast Run.fbx");
-
-	player->PlayAnimation(2, true);
-	player->SetBlendMode(BlendState::NO_BLEND);
-	player->SetAlpha(0.5f);
+	player = new Player();
 
 	// 頂点シェーダーは INSTANCED 版(インスタンスごとのワールド行列を使う)
 	grassShader = Shader::Create(L"Shader/Grass/GrassInstancedVertexShader.hlsl", "main", L"Shader/Grass/GrassPixelShader.hlsl", "main");
@@ -150,97 +142,106 @@ DemoScene::DemoScene()
 	//}
 
 	// 出し続ける炎（Update / Draw は自動）
-	auto* fire = new ParticleSystem();
-	fire->Load("data/fireSmoke.png", 500);          // 画像と最大数
-	fire->GetTransform().position = Vector3(0.0f, 20.0f, 0.0f);
-	fire->SetBlendMode(BlendState::ADD);
+	//auto* fire = new ParticleSystem();
+	//fire->Load("data/fireSmoke.png", 500);          // 画像と最大数
+	//fire->GetTransform().position = Vector3(0.0f, 20.0f, 0.0f);
+	//fire->SetBlendMode(BlendState::ADD);
 
-	auto& e = fire->GetEmitter().GetParticleEmitterSettings();
-	e.rate = 300.0f;
-	e.speed.minimum = 80.0f * 2.f;
-	e.speed.maximum = 150.0f * 2.f;
-	e.anglarRoattion.minimum = 10.0f;
-	e.anglarRoattion.maximum = 120.0f;
-	e.size.maximum = 50.0f * 2.0f;
-	e.size.minimum = 40.0f * 2.0f;
-	e.startColor = Vector4(1.0f, 0.6f, 0.2f, 1.0f);
-	e.endColor = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
-	
+	//auto& e = fire->GetEmitter().GetParticleEmitterSettings();
+	//e.rate = 300.0f;
+	//e.speed.minimum = 80.0f * 2.f;
+	//e.speed.maximum = 150.0f * 2.f;
+	//e.anglarRoattion.minimum = 10.0f;
+	//e.anglarRoattion.maximum = 120.0f;
+	//e.size.maximum = 50.0f * 2.0f;
+	//e.size.minimum = 40.0f * 2.0f;
+	//e.startColor = Vector4(1.0f, 0.6f, 0.2f, 1.0f);
+	//e.endColor = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
+	//
+	//auto* enagry = new ParticleSystem();
+	//enagry->Load("data/poison.png", 500);          // 画像と最大数
+	//enagry->GetTransform().position = Vector3(150.0f, 300.0f, 0.0f);
+	//enagry->SetBlendMode(BlendState::ADD);
 
-	
+	//auto& ee = enagry->GetEmitter().GetParticleEmitterSettings();
+	//ee.rate = 100.0f;
+	//ee.speed.minimum = 500.0f;
+	//ee.speed.maximum = 1000.0f;
+	//ee.anglarRoattion.minimum = 0.0f;
+	//ee.anglarRoattion.maximum = 180.0f;
+	//ee.size.maximum = 50.0f;
+	//ee.size.minimum = 40.0f;
+	//ee.startColor = Color::RGBToVector4(PURPLE);
+	//ee.endColor = Color::RGBToVector4(RED);
+	//ee.spreadAngle = 180.0f;
 
-	auto* enagry = new ParticleSystem();
-	enagry->Load("data/poison.png", 500);          // 画像と最大数
-	enagry->GetTransform().position = Vector3(150.0f, 300.0f, 0.0f);
-	enagry->SetBlendMode(BlendState::ADD);
+	//auto* rain = new ParticleSystem();
+	//rain->Load("data/poison.png", 5000);
+	//// 発生位置
+	//rain->GetTransform().position = Vector3(400.0f, 2000.0f, 0.0f);
+	//// Emitter設定
+	//auto& emitter = rain->GetEmitter().GetParticleEmitterSettings();
+	//emitter.rate = 1000.0f;             // 1秒間に20個
+	//emitter.duration = 0.0f;          // 無制限に発生させる想定
+	//emitter.shape = ParticleShape::Box;
+	//emitter.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
+	//emitter.direction = Vector3(0.0f, -1.0f, 0.0f);
+	//emitter.spreadAngle = 3.0f;
+	//emitter.speed.minimum = 1500.0f;
+	//emitter.speed.maximum = 2000.0f;
+	//emitter.lifeTime.minimum = 2.0f;
+	//emitter.lifeTime.maximum = 3.0f;
+	//emitter.size.minimum = 20.0f;
+	//emitter.size.maximum = 40.0f;
+	//emitter.startColor = Color::RGBToVector4(WHITE);
+	//emitter.endColor = Vector4(255.0f,0.0f,0.0f,0.0f);
+	//// Updater設定
+	//auto& updater = rain->GetUpdater().GetParticleUpdaterSettings();
+	//updater.gravity = Vector3(0.0f, -100.0f, 0.0f);
+	//updater.drag = 0.0f;
+	//// 描画設定
+	//rain->SetAutoDestroy(false);
+	//rain->SetBlendMode(BlendState::ALPHA);
 
-	auto& ee = enagry->GetEmitter().GetParticleEmitterSettings();
-	ee.rate = 100.0f;
-	ee.speed.minimum = 500.0f;
-	ee.speed.maximum = 1000.0f;
-	ee.anglarRoattion.minimum = 0.0f;
-	ee.anglarRoattion.maximum = 180.0f;
-	ee.size.maximum = 50.0f;
-	ee.size.minimum = 40.0f;
-	ee.startColor = Color::RGBToVector4(PURPLE);
-	ee.endColor = Color::RGBToVector4(RED);
-	ee.spreadAngle = 180.0f;
+	//auto* smoke = new ParticleSystem();
+	//smoke->Load("data/poison.png", 5000);
+	//// 発生位置
+	//smoke->GetTransform().position = Vector3(700.0f, 300.0f, 0.0f);
+	//// Emitter設定
+	//auto &emitterSmoke = smoke->GetEmitter().GetParticleEmitterSettings();
+	//emitterSmoke.rate = 300.0f;             // 1秒間に20個
+	//emitterSmoke.duration = 0.0f;          // 無制限に発生させる想定
+	//emitterSmoke.shape = ParticleShape::Box;
+	//emitterSmoke.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
+	//emitterSmoke.direction = Vector3(0.0f, -1.0f, 0.0f);
+	//emitterSmoke.spreadAngle = 3.0f;
+	//emitterSmoke.speed.minimum = 50.0f;
+	//emitterSmoke.speed.maximum = 100.0f;
+	//emitterSmoke.lifeTime.minimum = 4.0f;
+	//emitterSmoke.lifeTime.maximum = 6.0f;
+	//emitterSmoke.size.minimum = 20.0f;
+	//emitterSmoke.size.maximum = 40.0f;
+	//emitterSmoke.startColor = Color::RGBToVector4(PINK);
+	//emitterSmoke.endColor = Vector4(128, 0.0f, 128.0f, 0.0f);
+	//// Updater設定
+	//auto& updaterSmoke = smoke->GetUpdater().GetParticleUpdaterSettings();
+	//updaterSmoke.gravity = Vector3(0.0f, 0.0f, 0.0f);
+	//updaterSmoke.drag = 0.0f;
+	//// 描画設定
+	//smoke->SetAutoDestroy(false);
+	//smoke->SetBlendMode(BlendState::ALPHA);
 
-	auto* rain = new ParticleSystem();
-	rain->Load("data/poison.png", 5000);
-	// 発生位置
-	rain->GetTransform().position = Vector3(400.0f, 2000.0f, 0.0f);
-	// Emitter設定
-	auto& emitter = rain->GetEmitter().GetParticleEmitterSettings();
-	emitter.rate = 1000.0f;             // 1秒間に20個
-	emitter.duration = 0.0f;          // 無制限に発生させる想定
-	emitter.shape = ParticleShape::Box;
-	emitter.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
-	emitter.direction = Vector3(0.0f, -1.0f, 0.0f);
-	emitter.spreadAngle = 3.0f;
-	emitter.speed.minimum = 1500.0f;
-	emitter.speed.maximum = 2000.0f;
-	emitter.lifeTime.minimum = 2.0f;
-	emitter.lifeTime.maximum = 3.0f;
-	emitter.size.minimum = 20.0f;
-	emitter.size.maximum = 40.0f;
-	emitter.startColor = Color::RGBToVector4(WHITE);
-	emitter.endColor = Vector4(255.0f,0.0f,0.0f,0.0f);
-	// Updater設定
-	auto& updater = rain->GetUpdater().GetParticleUpdaterSettings();
-	updater.gravity = Vector3(0.0f, -100.0f, 0.0f);
-	updater.drag = 0.0f;
-	// 描画設定
-	rain->SetAutoDestroy(false);
-	rain->SetBlendMode(BlendState::ALPHA);
+	box = new Box3D();
 
-	auto* smoke = new ParticleSystem();
-	smoke->Load("data/poison.png", 5000);
-	// 発生位置
-	smoke->GetTransform().position = Vector3(700.0f, 300.0f, 0.0f);
-	// Emitter設定
-	auto &emitterSmoke = smoke->GetEmitter().GetParticleEmitterSettings();
-	emitterSmoke.rate = 300.0f;             // 1秒間に20個
-	emitterSmoke.duration = 0.0f;          // 無制限に発生させる想定
-	emitterSmoke.shape = ParticleShape::Box;
-	emitterSmoke.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
-	emitterSmoke.direction = Vector3(0.0f, -1.0f, 0.0f);
-	emitterSmoke.spreadAngle = 3.0f;
-	emitterSmoke.speed.minimum = 50.0f;
-	emitterSmoke.speed.maximum = 100.0f;
-	emitterSmoke.lifeTime.minimum = 4.0f;
-	emitterSmoke.lifeTime.maximum = 6.0f;
-	emitterSmoke.size.minimum = 20.0f;
-	emitterSmoke.size.maximum = 40.0f;
-	emitterSmoke.startColor = Color::RGBToVector4(PINK);
-	emitterSmoke.endColor = Vector4(128, 0.0f, 128.0f, 0.0f);
-	// Updater設定
-	auto& updaterSmoke = smoke->GetUpdater().GetParticleUpdaterSettings();
-	updaterSmoke.gravity = Vector3(0.0f, 0.0f, 0.0f);
-	updaterSmoke.drag = 0.0f;
-	// 描画設定
-	smoke->SetAutoDestroy(false);
-	smoke->SetBlendMode(BlendState::ALPHA);
+	box->GetTransform().position = Vector3();
+	box->GetTransform().rotation = Vector3();
+	box->GetTransform().scale = Vector3(10, 1, 10);
+
+	box1 = new Box3D();
+
+	box1->GetTransform().position = Vector3(100,0,200);
+	box1->GetTransform().rotation = Vector3(90.0f * DegToRad,0.0f,0.0f);
+	box1->GetTransform().scale = Vector3(1, 10, 10);
 }
 
 DemoScene::~DemoScene()
@@ -250,55 +251,7 @@ DemoScene::~DemoScene()
 
 void DemoScene::Update()
 {
-	Matrix matrix = Matrix::Rotation(player->GetTransform().rotation);
-
-	bool isMove = false;
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::W)) {
-		isMove = true;
-		player->GetTransform().position += matrix.TransformDirection(Vector3(0.0f, 0.0f, 2.0f + speedUP));
-	}
-
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::A)) {
-		isMove = true;
-		player->GetTransform().position += matrix.TransformDirection(Vector3(-2.0f - speedUP, 0.0f, 0.0f));
-	}
-
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::S)) {
-		isMove = true;
-		player->GetTransform().position += matrix.TransformDirection(Vector3(0.0f, 0.0f, -2.0f - speedUP));
-	}
-
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::D)) {
-		isMove = true;
-		player->GetTransform().position += matrix.TransformDirection(Vector3(2.0f + speedUP, 0.0f, 0.0f));
-	}
-
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::Left)) {
-		player->GetTransform().rotation.y += -0.02f;
-	}
-
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::Right)) {
-		player->GetTransform().rotation.y += 0.02f;
-	}
-
-	if (isMove) {
-		if (InputManager::GetInstance()->GetKeyInput(KeyCode::Shift)) {
-			player->PlayAnimation(2, true, 0.2f);
-		}
-		else {
-			player->PlayAnimation(0, true, 0.2f);
-		}
-	}
-	else {
-		player->PlayAnimation(1, true, 0.2f);
-	}
-
-	if (InputManager::GetInstance()->GetKeyInput(KeyCode::Shift)) {
-		speedUP = 2.0f;
-	}
-	else {
-		speedUP = 0.0f;
-	}
+	player->Update();
 	// 時間更新
 	grassTime += DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
 
@@ -306,24 +259,12 @@ void DemoScene::Update()
 	grassShader->SetFloat("grassTime", grassTime);
 
 	// プレイヤー座標
-	auto& playerPosition = player->GetTransform().position;
+	auto& playerPosition = player->GetPosition();
 
 	// 草との接触判定
-	bool touchingGrass = false;
+	bool touchingGrass = player->IsHitGrass(grassPositions,grassCollisionDistance);
 
-	for (const Vector3& grassPosition : grassPositions)
-	{
-		float dx = playerPosition.x - grassPosition.x;
-		float dz = playerPosition.z - grassPosition.z;
-
-		float distanceSq = dx * dx + dz * dz;
-
-		if (distanceSq < grassCollisionDistance * grassCollisionDistance)
-		{
-			touchingGrass = true;
-			break;
-		}
-	}
+	
 
 	// 接触時にシェーダーへ情報を送信
 	if (touchingGrass)
@@ -353,11 +294,11 @@ void DemoScene::Update()
 		playerPosition,                              // プレイヤーの足元
 		river->GetTransform().position.y  // 水面の高さ
 	);
-	riverSplash->Update(riverTime, player->GetTransform().position, inRiver);
+	riverSplash->Update(riverTime, playerPosition, inRiver);
 
 	if (inRiver)
 	{
-		player->GetTransform().position.z += 1.0f;
+		playerPosition.z += 1.0f;
 		auto* boom = new ParticleSystem();
 		boom->Load("data/Brust.png", 100);
 		boom->GetTransform().position = playerPosition;
@@ -391,7 +332,19 @@ void DemoScene::Update()
 	}
 
 	inRiver = RiverSplash::IsInStraightRiver(water->GetTransform().position, 90.0f, 1000, 1000, playerPosition, river->GetTransform().position.y);
-	waterSplash->Update(riverTime, player->GetTransform().position, inRiver);
+	waterSplash->Update(riverTime, playerPosition, inRiver);
+
+	Vector3 center = Vector3(0.0f, 50.0f, 0.0f) + playerPosition;
+	Vector3 before = center;
+	if (PolygonCollision::ResolveSphere(box1, center, 50.0f))
+	{
+		const Vector3 push = center - before;
+		//grounded = push.y > 0.0f && push.y >= push.Size() * 0.7f; // 約45度までを地面扱い
+		playerPosition = center - Vector3(0.0f, 50.0f, 0.0f);
+	}
+
+
+	player->IsGround(box);
 
 	MoveCamera();
 }
