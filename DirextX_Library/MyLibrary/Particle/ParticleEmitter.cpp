@@ -150,7 +150,7 @@ Vector3 ParticleEmitter::RandomShapeOffset()
 	}
 	case ParticleShape::Box:
 	{
-		// 軸ごとに別の乱数を使う(Range<Vector3> だと3軸が同じ値になり、対角線上に並ぶ)
+		// 軸ごとに別の乱数を使う
 		const Vector3& half = settings.boxHalfSize;
 		return Vector3(
 			ParticleEmitterSettings::Range<float>(-half.x, half.x).RandomValue(random),

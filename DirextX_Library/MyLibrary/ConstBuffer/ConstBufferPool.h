@@ -14,7 +14,7 @@ public:
 private:
 	ConstBufferPool() = default;
 
-	static constexpr UINT64 PAGE_SIZE = 4ull * 1024 * 1024; // 1ページの大きさ(4MB)
+	static constexpr UINT64 PAGE_SIZE = 4ull * 1024 * 1024; // 1ページの大きさ
 
 	std::mutex mutex;
 	std::vector<std::shared_ptr<ConstBufferPage>> pages;

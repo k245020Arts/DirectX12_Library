@@ -33,9 +33,6 @@ public:
 
 	// -----------------------------------------------------------------
 	// 他の cpp からポストエフェクトを操作するためのアクセサ
-	// 例: GetBloom()->SetIntensity(1.5f);
-	//     GetBloom()->SetEnabled(true);
-	// 戻り値は nullptr の可能性があるため、使用前にチェックすること。
 	// -----------------------------------------------------------------
 	BloomEffect* GetBloom() const { return bloom; }
 	GaussianBlur* GetGaussianBlur() const { return gaussianBlur; }
@@ -45,6 +42,8 @@ public:
 	Vignette* GetVignette() const { return vignette; }
 	ScreenCracks* GetScreenCracks() const { return screenCracks; }
 	PostEffectPipeline* GetPipeline() const { return postEffectPipeline.get(); }
+
+	// -----------------------------------------------------------------
 
 private:
 

@@ -18,9 +18,9 @@ struct PostEffectPassInfo
     std::function<void()> execute;
 
     //描画先
-    //  ・中間バッファが必要なパス(ブラーの横方向など)は、自分で持っているRenderTargetを指定する
-    //  ・nullptr のパスが「このエフェクトの最終出力パス」になり、
-    //    出力先(次エフェクトの入力用RT or BackBuffer)はPostEffectPipelineが自動で決める
+    //  ・中間バッファが必要なパスは、自分で持っているRenderTargetを指定する
+    //  ・nullptr のパスがこのエフェクトの最終出力パスになり、
+    //    出力先はPostEffectPipelineが自動で決める
     RenderTarget* target = nullptr;
 };
 
@@ -61,14 +61,14 @@ public:
         return false;
     }
 
-    //シーン描画で書かれたテクスチャ(Bloom など)を使うエフェクト用
+    //シーン描画で書かれたテクスチャを使うエフェクト用
     //PostEffectPipelineに追加済みなら、自動で設定される
     void SetSceneTextures(const SceneTextures* _textures)
     {
         sceneTextures = _textures;
     }
 
-    //このエフェクトの有効/無効(初期値は有効)
+    //このエフェクトの有効/無効
     //無効の間はこのエフェクトのパスは実行されず、前段の結果がそのまま次へ渡る
     //PostEffectPipelineに追加済みなら、入出力のつなぎ直しは自動で行われる
     void SetEnabled(bool _enabled)
@@ -91,7 +91,7 @@ public:
         return enabled;
     }
 
-    //状態変更の通知先(PostEffectPipelineが内部で設定する)
+    //状態変更の通知先
     void SetStateChangedCallback(std::function<void()> _callback)
     {
         onStateChanged = std::move(_callback);

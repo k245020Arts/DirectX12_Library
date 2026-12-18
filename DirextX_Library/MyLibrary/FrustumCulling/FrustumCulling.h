@@ -21,11 +21,11 @@ public:
     FrustumCulling();
     ~FrustumCulling();
 
-    // メインカメラ(Camera3D)から作る(今までどおり)
+    // メインカメラ(Camera3D)から作る
     void FrustumPlanes();
     void FrustumCorners();
 
-    // 任意のカメラから作る(影のライトカメラなど)。平面とコーナーの両方を作り直す
+    // 任意のカメラから作る。平面とコーナーの両方を作り直す
     void SetFromViewProjection(const DirectX::XMMATRIX& _view, const DirectX::XMMATRIX& _proj);
 
     bool isBoxInFrustum(const BoundingBox& b) const;

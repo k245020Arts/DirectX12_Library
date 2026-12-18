@@ -173,7 +173,7 @@ bool PostEffectPipeline::Build()
     ApplyRouting();
 
     //========================================
-    // RenderPass登録(シーン -> エフェクト追加順)
+    // RenderPass登録
     //========================================
 
     auto passManager = RenderPassManager::GetInstance();
@@ -209,7 +209,7 @@ void PostEffectPipeline::ApplyRouting()
         }
     }
 
-    //深度が必要なエフェクト(フォグなど)が有効なら、シーン描画後に深度をコピーして、SceneTextures::depth で渡す
+    //深度が必要なエフェクトが有効なら、シーン描画後に深度をコピーして、SceneTextures::depth で渡す
     needSceneDepth = false;
 
     for (auto& entry : entries)
@@ -222,9 +222,9 @@ void PostEffectPipeline::ApplyRouting()
 
     sceneTextures.depth = needSceneDepth ? Engine::GetInstance()->GetDepthSRV() : nullptr;
 
-    //シーンは常にマルチレンダーターゲットへ描く(Beginで全ターゲットをバインドするので、ここでは描画先を指定しない)
+    //シーンは常にマルチレンダーターゲットへ描く
 
-    //次のエフェクトの入力になる RenderTarget (最初はシーンの色)
+    //次のエフェクトの入力になる RenderTarget
     RenderTarget* input = sceneTargets->GetTarget(SceneLayout::Color);
 
     //有効なエフェクトの中での順番

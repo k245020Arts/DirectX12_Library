@@ -358,7 +358,6 @@ void InstanceBatch::Bind(View& _view, ID3D12GraphicsCommandList* _commandList, c
 	}
 
 	// 描画で実際に使うバッファへ、ここで転送する。
-	// (Cull は Update 中に呼ばれることがあり、その時点のフレーム番号は描画時と違う)
 	if (_view.ok && _view.dirty[_frameIndex])
 	{
 		if (_view.drawCount > 0)
@@ -388,7 +387,7 @@ void InstanceBatch::BindShadow(ID3D12GraphicsCommandList* _commandList, const D3
 
 D3D12_INPUT_LAYOUT_DESC InstanceBatch::MakeInputLayout(const D3D12_INPUT_LAYOUT_DESC& _base)
 {
-	// 元のレイアウト(static な配列)ごとに1回だけ作る。map のノードは動かないので、ポインタは使い続けてよい
+	// 元のレイアウトごとに1回だけ作る。map のノードは動かないので、ポインタは使い続けてよい
 	static std::mutex mutex;
 	static std::map<const D3D12_INPUT_ELEMENT_DESC*, std::vector<D3D12_INPUT_ELEMENT_DESC>> cache;
 

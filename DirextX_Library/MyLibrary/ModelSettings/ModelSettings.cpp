@@ -213,7 +213,7 @@ namespace
         }
     }
 
-    // _need のキーが、すべて _have に存在するか(足りないキーがあれば JSON を書き足す)
+    // _need のキーが、すべて _have に存在するか
     bool ContainsAllKeys(const Json& _need, const Json& _have)
     {
         if (_need.is_object())
@@ -232,7 +232,7 @@ namespace
 // ---------------------------------------------------------------------------
 ModelSettings::ModelSettings()
 {
-    // 既定値は構造体(ShaderStruct.h)の初期値をそのまま使う。値を二重に持たないため
+    // 既定値は構造体の初期値をそのまま使う。値を二重に持たないため
     const NormalMapParam normalDefault{};
     const HeightMapParam heightDefault{};
     const SpecularParam  specularDefault{};
@@ -247,7 +247,7 @@ ModelSettings::ModelSettings()
     specular.strength = specularDefault.specularStrength;
     specular.pow      = specularDefault.specularPow;
     specular.color    = { specularDefault.specularColor.x, specularDefault.specularColor.y, specularDefault.specularColor.z };
-    // ここに追加(新しい項目の既定値。構造体に既定値があるならそれに合わせる)
+    // ここに追加
 
     const BloomParam bloomDefault{};
 
@@ -284,7 +284,7 @@ ModelSettings ModelSettings::Load(const std::wstring& _modelPath)
         return s;
     }
 
-    // 読み込めなかったときは、既定値に戻して「壊れている」扱いにする(ファイルは上書きしない)
+    // 読み込めなかったときは、既定値に戻して「壊れている」扱いにする
     auto markBroken = [&](const std::wstring& _reason)
     {
         Log(s.filePath + L" を読み込めませんでした。FBX の情報で続行します。(" + _reason + L")");
@@ -332,7 +332,7 @@ bool ModelSettings::Save(bool _overwriteBroken)
         return false;
     }
 
-    // 元の JSON があれば、それをベースに今の設定を重ねる(自分で足された項目を消さないため)
+    // 元の JSON があれば、それをベースに今の設定を重ねる
     Json out = Json::object();
     if (state == State::Loaded && !rawJson.empty())
     {

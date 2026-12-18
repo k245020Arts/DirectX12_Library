@@ -94,7 +94,7 @@ bool FrustumCulling::isBoxInFrustum(const BoundingBox& b) const
 	}
 
 	// 大きな箱が、視錐台のすぐ外の角をかすめるときの見逃し対策
-	// (視錐台のコーナーが、すべて箱の片側にあるなら、交差しない)
+	// 視錐台のコーナーが、すべて箱の片側にあるなら、交差しない
 	if (!FrusturmCornersCross(frCorners, b.max.x, 0, true))
 		return false;
 	if (!FrusturmCornersCross(frCorners, b.min.x, 0, false))

@@ -72,8 +72,8 @@ namespace
         return true;
     }
 
-    // 2つのポーズを f(0〜1) で混ぜる
-    // 位置・スケールは線形補間、回転は球面線形補間（最短経路）
+    // 2つのポーズを0から1の間で混ぜる
+    // 位置・スケールは線形補間、回転は球面線形補間
     NodePose BlendPose(const NodePose& a, const NodePose& b, float f)
     {
         NodePose o;
@@ -129,7 +129,7 @@ void Animator::Update(float deltaTime)
     //ノード階層からグローバル変換を計算
     CalculateGlobalTransforms();
 
-    // FKの結果に、IKで補正をかける（内部で必要に応じてグローバル変換を再計算する）
+    // FKの結果に、IKで補正をかける
     ApplyIK();
 
     // グローバル変換からボーン行列を計算
@@ -218,7 +218,7 @@ void Animator::Play(int animIndex, bool _loop, float blendSeconds)
         return;
 
     //直前のポーズを保存して、新しい動きへのブレンドを始める
-    //ブレンド中に再度切り替えた場合も、poseOut（混ぜ途中のポーズ）から滑らかにつながる
+    //ブレンド中に再度切り替えた場合も、poseOutから滑らかにつながる
     if (blendSeconds > 0.0f && hasPose)
     {
         poseFrom = poseOut;
@@ -231,7 +231,7 @@ void Animator::Play(int animIndex, bool _loop, float blendSeconds)
         blending = false;
     }
 
-    //この動きが動かすノードを記録する（動かされたノードだけ、成分から行列を組み立てる）
+    //この動きが動かすノードを記録する
     for (int nodeIndex : channelNodeIndices[animIndex])
     {
         if (nodeIndex >= 0 && nodeIndex < static_cast<int>(driven.size()))
@@ -292,7 +292,7 @@ void Animator::AddAnimation(const ModelData& _data)
 {
     modelData = _data;
 
-    // ノード数が変わっていたら（別のモデルが読み込まれた場合など）、ノードに依存するバッファを作り直す
+    // ノード数が変わっていたら、ノードに依存するバッファを作り直す
     if (originalLocalTransforms.size() != modelData.nodes.size())
     {
         originalLocalTransforms.clear();

@@ -6,14 +6,14 @@
 // ---------------------------------------------------------------------------
 // Animator の IK 部分
 //
-// 全体の流れ（Animator::Update）
+// 全体の流れ
 //   UpdateAnimation  : FK。ブレンド後のポーズをノードのローカル変換へ書き込む
 //   CalculateGlobalTransforms
 //   ApplyIK          : FKの結果に対して、先端を目標へ近づけるようにローカル変換を補正する
 //   CalculateBoneMatrices
 //
 // IKの結果は poseOut には書き戻さない。毎フレーム FK からやり直すので、補正が累積しない。
-// 座標は「ノード階層の空間」（globalTransforms の空間）で計算する。
+// 座標は「ノード階層の空間」で計算する。
 // 外から受け取る目標位置は「モデルのローカル空間」なので、globalInverseTransform の逆行列で変換する。
 // ---------------------------------------------------------------------------
 
@@ -432,7 +432,7 @@ void Animator::SolveCCD(const IKChain& ik, DirectX::FXMVECTOR target)
                 {
                     done = true;
 
-                    // 曲がる軸を、ワールド（ノード階層の空間）の向きへ
+                    // 曲がる軸を、ワールドの向きへ
                     const XMVECTOR h = XMVector3Normalize(XMVector3TransformNormal(axisLocal, globalTransforms[node]));
 
                     // 軸に垂直な平面へ射影して、先端と目標の向きの差を、軸まわりの角度で求める
@@ -477,7 +477,7 @@ void Animator::SolveCCD(const IKChain& ik, DirectX::FXMVECTOR target)
 
 // ---------------------------------------------------------------------------
 // 全チェーンを登録順に解く
-//   目標は、weight の分だけ「今の先端（FKの結果） → 目標」へ近づけた位置を使う。
+//   目標は、weight の分だけ「今の先端 → 目標」へ近づけた位置を使う。
 //   weight = 0 なら先端がその場に留まるため、回転は何も変わらない（連続的に切り替わる）。
 // ---------------------------------------------------------------------------
 

@@ -22,8 +22,8 @@ struct LightData
     Vector3 position;
     float range;
 
-    float innerCos;      // スポットの内側角度の cos (これより内側は全開)
-    float outerCos;      // スポットの外側角度の cos (これより外側は0)
+    float innerCos;      // スポットの内側角度の cos
+    float outerCos;      // スポットの外側角度の cos
     float pad[2];
 
     LightData()

@@ -1217,6 +1217,7 @@ void FBXModel::ShaderParamSerializeImgui()
 
 		ImGui::Spacing();
 
+		//ディゾルブ用
 		bool feadIn = false;
 		if(ImGui::Button(u8"フェードイン##Dissolve"))
 		{
@@ -1229,6 +1230,7 @@ void FBXModel::ShaderParamSerializeImgui()
 			IsDissolveFadeOutStart(dissolveParam.speed);
 		}
 		ImGui::ColorEdit3(u8"色##Dissolve", &dissolveParam.color.x);
+		ImGui::DragFloat("スピード##Dissolve", &dissolveParam.speed, 0.01f, 0.0f, 3.0f);
 
 		// ================= ブルーム =================
 		ImGui::TextUnformatted(u8"ブルーム（光る）");

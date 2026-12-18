@@ -256,7 +256,7 @@ void Billboard::DrawInstances()
 	Draw();
 }
 
-DirectX::XMMATRIX Billboard::YBillBoardMatrix(const Camera3D* _camera)
+Matrix Billboard::YBillBoardMatrix(const Camera3D* _camera)
 {
 	const Vector3 cameraUpVec = _camera->GetUpVec();
 	const DirectX::XMVECTOR upVec = DirectX::XMVectorSet(cameraUpVec.x, cameraUpVec.y, cameraUpVec.z, 0.0f);
@@ -279,7 +279,7 @@ DirectX::XMMATRIX Billboard::YBillBoardMatrix(const Camera3D* _camera)
 	DirectX::XMStoreFloat3(&rightVec, right);
 	DirectX::XMStoreFloat3(&forwardVec, forward);
 
-	const DirectX::XMMATRIX rotation = DirectX::XMMatrixSet(
+	const Matrix rotation = DirectX::XMMatrixSet(
 		rightVec.x, rightVec.y, rightVec.z, 0.0f,
 		0.0f, 1.0f, 0.0f, 0.0f,
 		forwardVec.x, forwardVec.y, forwardVec.z, 0.0f,
@@ -289,7 +289,7 @@ DirectX::XMMATRIX Billboard::YBillBoardMatrix(const Camera3D* _camera)
 	return rotation;
 }
 
-DirectX::XMMATRIX Billboard::AllBillBoardMatrix(const Camera3D* _camera)
+Matrix Billboard::AllBillBoardMatrix(const Camera3D* _camera)
 {
 	//カメラのアップベクトルを取得
 	const Vector3 cameraUpVecVector3 = _camera->GetUpVec();
@@ -318,7 +318,7 @@ DirectX::XMMATRIX Billboard::AllBillBoardMatrix(const Camera3D* _camera)
 	DirectX::XMStoreFloat3(&forwardVec, forward);
 	DirectX::XMStoreFloat3(&upVec, up);
 
-	const DirectX::XMMATRIX rotation = DirectX::XMMatrixSet(
+	const Matrix rotation = DirectX::XMMatrixSet(
 		rightVec.x, rightVec.y, rightVec.z, 0.0f,
 		upVec.x, upVec.y, upVec.z, 0.0f,
 		forwardVec.x, forwardVec.y, forwardVec.z, 0.0f,

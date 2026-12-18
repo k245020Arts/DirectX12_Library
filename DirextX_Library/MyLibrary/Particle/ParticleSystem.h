@@ -60,7 +60,7 @@ private:
 
 	size_t maxParticles = 0;
 	BlendState blendState = BlendState::ALPHA;
-	Vector4 sheetRect = Vector4(); // 画像(スプライトシート)全体の範囲。ピクセル
+	Vector4 sheetRect = Vector4(); // 画像全体の範囲。ピクセル
 	bool autoDestroy = false;
 	bool loaded = false;
 

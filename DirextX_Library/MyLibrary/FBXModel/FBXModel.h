@@ -98,7 +98,7 @@ struct DissolveParam
 // IKソルバーの種類
 enum class IKSolverType
 {
-	TwoBone,	// 余弦定理。腕・脚向け（ノードをちょうど3つ指定する）
+	TwoBone,	// 余弦定理。腕・脚向け
 	CCD,		// 反復法。首・背骨・尻尾など、2関節以上の鎖向け
 };
 
@@ -133,7 +133,7 @@ public:
 	int GetAnimationIndex();
 	bool GetAnimationPlaying();
 
-	// ---- ノード情報（ワールド空間）----
+	// ---- ノード情報----
 	// 直近の Update の結果。他のモデルのノードを目標にするなら、そのモデルの Update を先に済ませておくこと
 	Matrix  GetNodeWorldMatrix(const std::wstring& nodeName) const;
 	Vector3 GetNodeWorldPosition(const std::wstring& nodeName) const;
@@ -149,22 +149,22 @@ public:
 
 	// 目標をワールド座標で指定する。weight: 0 = FKのまま、1 = 完全にIK
 	void SetIKTarget(int ikId, const Vector3& worldPos, float weight);
-	// 別のノード（IKボーンなど）の位置を目標にする（MMDのIKボーン方式）
+	// 別のノードの位置を目標にする（MMDのIKボーン方式）
 	void SetIKTargetNode(int ikId, const std::wstring& nodeName, float weight);
-	// 肘・膝が出る側の目安（TwoBone のみ）
+	// 肘・膝が出る側の目安
 	void SetIKPole(int ikId, const Vector3& worldPos);
 	void SetIKPoleNode(int ikId, const std::wstring& nodeName);
 	void ClearIKPole(int ikId);
-	// linkIndex 番目の関節を蝶番にする（軸はボーンのローカル軸。角度はバインド姿勢からの値で、ラジアン）
+	// linkIndex 番目の関節を蝶番にする
 	void SetIKHinge(int ikId, int linkIndex, const Vector3& boneLocalAxis, float minAngle, float maxAngle);
 	void SetIKWeight(int ikId, float weight);
 	void SetIKEnabled(int ikId, bool enabled);
 	// 蝶番の現在の角度（ラジアン）。可動範囲を決めるときの確認用
 	float GetIKHingeAngle(int ikId, int linkIndex) const;
-	// CCD の iterations など、細かい設定が必要なとき（Animator.h の IKChain を参照）
+	// CCD の iterations など、細かい設定が必要なとき
 	IKChain* GetIK(int ikId);
 
-	// 別のFBXModelのノード（手など）に取り付ける。
+	// 別のFBXModelのノード取り付ける。
 	// このモデルの transform は、そのノードから見たオフセットになる
 	void AttachToNode(FBXModel* parent, const std::wstring& nodeName);
 	void Detach();
@@ -220,8 +220,8 @@ public:
 	//
 	// ・Load の後で登録する
 	// ・_base は、シェーダーを Standard / PBR のどちらのレジスタの並びで書いたか
-	// ・失敗したとき（コンパイル失敗・Load 前）は false を返し、今の設定をそのまま残す
-	// ・影の描画（DrawShadow）は、カスタムシェーダーを使っていても今までと同じ
+	// ・失敗したときは false を返し、今の設定をそのまま残す
+	// ・影の描画は、カスタムシェーダーを使っていても今までと同じ
 	bool SetShader(std::shared_ptr<Shader> _shader, CustomShaderBase _base = CustomShaderBase::Standard);
 
 	void CalculateBoundingBox()override;
@@ -229,8 +229,7 @@ public:
 	// ---------------- インスタンシング ----------------
 	// InstanceBatch を渡すと、このモデル1つが、バッチに登録された全インスタンスを描画する(使い方は InstanceBatch.h)
 	//  ・Load の前でも後でもよい。ただし SetShader より先に呼ぶこと
-	//    (カスタムシェーダーのパイプラインは、SetShader の時点の入力レイアウトで作られる)
-	//  ・カスタムシェーダーの VS は、INSTANCED 版(例: GrassInstancedVertexShader.hlsl)を使うこと
+	//  ・カスタムシェーダーの VS は、INSTANCED 版 例: GrassInstancedVertexShader.hlslを使うこと
 	//  ・nullptr を渡すと、通常の描画に戻る
 	void EnableInstancing(std::shared_ptr<InstanceBatch> _batch) override;
 
@@ -298,7 +297,7 @@ private:
 
 	
 
-	// インスタンシングの有無で変わるもの(入力レイアウトと、頂点シェーダー)
+	// インスタンシングの有無で変わるもの
 	D3D12_INPUT_LAYOUT_DESC CurrentInputLayout() const;
 	const wchar_t* DefaultVsPath() const;
 	const wchar_t* DefaultDepthVsPath() const;
@@ -328,7 +327,7 @@ private:
 	std::unique_ptr<PipelineState> PBRPipelineState = nullptr;
 	std::unique_ptr<PipelineState> PBRWireFramePipelineState = nullptr;
 
-	// ---- カスタムシェーダー（Shader / ShaderSupport）----
+	// ---- カスタムシェーダー ----
 	CustomShaderBase shaderBase = CustomShaderBase::PBR; // Standard / PBR のどちらのルートシグネチャで描画するか
 	ShaderPipelineParams GetShaderPipelineParams() const override;
 

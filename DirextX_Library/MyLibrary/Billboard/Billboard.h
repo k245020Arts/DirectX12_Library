@@ -70,7 +70,8 @@ public:
 	void SetBlendMode(BlendState _state);
 	bool IsTransparent() const override { return blendState != BlendState::NO_BLEND; }
 
-	// 0 より大きいと、Bloom ターゲットにも出力する(Load の前でも後でもよい)
+	// 0 より大きいと、Bloom ターゲットにも出力する
+	// ※ Load の前でも後でもよい
 	void SetBloomIntensity(float _intensity);
 
 	// 描画に必要なものが揃っているか
@@ -85,7 +86,7 @@ public:
 	const Vector4& GetUVRect() const { return uvRect; } // x,y : 開始UV / z,w : 幅と高さ
 
 	// ---------------- インスタンシング ----------------
-	// InstanceBatch を渡すと、このモデル1つが、バッチに登録された全インスタンスを描画する(使い方は InstanceBatch.h)
+	// InstanceBatch を渡すと、このモデル1つが、バッチに登録された全インスタンスを描画する
 	//  ・Load の前でも後でもよい。ただし SetShader より先に呼ぶこと
 	//    (カスタムシェーダーのパイプラインは、SetShader の時点の入力レイアウトで作られる)
 	//  ・カスタムシェーダーの VS は、INSTANCED 版を使うこと
@@ -110,8 +111,8 @@ private:
 	// ShaderSupport : カスタムシェーダー用のパイプライン情報
 	ShaderPipelineParams GetShaderPipelineParams() const override;
 
-	DirectX::XMMATRIX YBillBoardMatrix(const Camera3D* _camera);
-	DirectX::XMMATRIX AllBillBoardMatrix(const Camera3D* _camera);
+	Matrix YBillBoardMatrix(const Camera3D* _camera);
+	Matrix AllBillBoardMatrix(const Camera3D* _camera);
 
 	void SetCurrentPipeLineState();
 

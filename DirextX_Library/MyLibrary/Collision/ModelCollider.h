@@ -31,5 +31,5 @@ private:
 
 	const FBXModel* model;                     // 持ち主ではないので delete しない
 	std::vector<CollisionTriangle> triangles;
-	std::vector<Vector3> positions;            // 変形後の頂点（作業用）
+	std::vector<Vector3> positions;            // 変形後の頂点
 };

@@ -24,7 +24,7 @@ void ParticleRenderer::Draw(Billboard& _billboard, const std::vector<Particle>& 
 		return;
 	}
 
-	// 四角形と UV を、1コマの大きさにする(頂点の書き換えは、変わったときだけ)
+	// 四角形と UV を、1コマの大きさにする
 	const int columns = _sheetColumns > 1 ? _sheetColumns : 1;
 	const int rows = _sheetRows > 1 ? _sheetRows : 1;
 	const Vector4 frameRect(_sheetRect.x, _sheetRect.y, _sheetRect.z / columns, _sheetRect.w / rows);
@@ -51,7 +51,7 @@ void ParticleRenderer::Draw(Billboard& _billboard, const std::vector<Particle>& 
 		const int column = static_cast<int>(p.frame) % columns;
 		const int row = (static_cast<int>(p.frame) / columns) % rows;
 
-		// userData : x = 回転 / yz = UV のずらし量(2DTextureVertexShader.hlsl と合わせる)
+		// userData : x = 回転 / yz = UV のずらし量
 		batch->Add(world, Vector3(p.rotation, column * uv.z, row * uv.w), p.color);
 	}
 
