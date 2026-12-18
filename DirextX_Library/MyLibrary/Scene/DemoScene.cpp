@@ -146,22 +146,22 @@ DemoScene::DemoScene()
 	//}
 
 	// o‚µ‘±‚¯‚é‰ŠiUpdate / Draw ‚ÍŽ©“®j
-	//auto* fire = new ParticleSystem();
-	//fire->Load("data/fireSmoke.png", 500);          // ‰æ‘œ‚ÆÅ‘å”
-	//fire->GetTransform().position = Vector3(0.0f, 20.0f, 0.0f);
-	//fire->SetBlendMode(BlendState::ADD);
+	auto* fire = new ParticleSystem();
+	fire->Load("data/fireSmoke.png", 500);          // ‰æ‘œ‚ÆÅ‘å”
+	fire->GetTransform().position = Vector3(0.0f, 20.0f, 0.0f);
+	fire->SetBlendMode(BlendState::ADD);
 
-	//auto& e = fire->GetEmitter().GetParticleEmitterSettings();
-	//e.rate = 300.0f;
-	//e.speed.minimum = 80.0f * 2.f;
-	//e.speed.maximum = 150.0f * 2.f;
-	//e.anglarRoattion.minimum = 10.0f;
-	//e.anglarRoattion.maximum = 120.0f;
-	//e.size.maximum = 50.0f * 2.0f;
-	//e.size.minimum = 40.0f * 2.0f;
-	//e.startColor = Vector4(1.0f, 0.6f, 0.2f, 1.0f);
-	//e.endColor = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
-	//
+	auto& e = fire->GetEmitter().GetParticleEmitterSettings();
+	e.rate = 300.0f;
+	e.speed.minimum = 80.0f * 2.f;
+	e.speed.maximum = 150.0f * 2.f;
+	e.anglarRoattion.minimum = 10.0f;
+	e.anglarRoattion.maximum = 120.0f;
+	e.size.maximum = 50.0f * 2.0f;
+	e.size.minimum = 40.0f * 2.0f;
+	e.startColor = Vector4(1.0f, 0.6f, 0.2f, 1.0f);
+	e.endColor = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
+	
 	//auto* enagry = new ParticleSystem();
 	//enagry->Load("data/poison.png", 500);          // ‰æ‘œ‚ÆÅ‘å”
 	//enagry->GetTransform().position = Vector3(150.0f, 300.0f, 0.0f);
@@ -179,33 +179,33 @@ DemoScene::DemoScene()
 	//ee.endColor = Color::RGBToVector4(RED);
 	//ee.spreadAngle = 180.0f;
 
-	//auto* rain = new ParticleSystem();
-	//rain->Load("data/poison.png", 5000);
-	//// ”­¶ˆÊ’u
-	//rain->GetTransform().position = Vector3(400.0f, 2000.0f, 0.0f);
-	//// EmitterÝ’è
-	//auto& emitter = rain->GetEmitter().GetParticleEmitterSettings();
-	//emitter.rate = 1000.0f;             // 1•bŠÔ‚É20ŒÂ
-	//emitter.duration = 0.0f;          // –³§ŒÀ‚É”­¶‚³‚¹‚é‘z’è
-	//emitter.shape = ParticleShape::Box;
-	//emitter.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
-	//emitter.direction = Vector3(0.0f, -1.0f, 0.0f);
-	//emitter.spreadAngle = 3.0f;
-	//emitter.speed.minimum = 1500.0f;
-	//emitter.speed.maximum = 2000.0f;
-	//emitter.lifeTime.minimum = 2.0f;
-	//emitter.lifeTime.maximum = 3.0f;
-	//emitter.size.minimum = 20.0f;
-	//emitter.size.maximum = 40.0f;
-	//emitter.startColor = Color::RGBToVector4(WHITE);
-	//emitter.endColor = Vector4(255.0f,0.0f,0.0f,0.0f);
-	//// UpdaterÝ’è
-	//auto& updater = rain->GetUpdater().GetParticleUpdaterSettings();
-	//updater.gravity = Vector3(0.0f, -100.0f, 0.0f);
-	//updater.drag = 0.0f;
-	//// •`‰æÝ’è
-	//rain->SetAutoDestroy(false);
-	//rain->SetBlendMode(BlendState::ALPHA);
+	auto* rain = new ParticleSystem();
+	rain->Load("data/poison.png", 5000);
+	// ”­¶ˆÊ’u
+	rain->GetTransform().position = Vector3(400.0f, 2000.0f, 0.0f);
+	// EmitterÝ’è
+	auto& emitter = rain->GetEmitter().GetParticleEmitterSettings();
+	emitter.rate = 1000.0f;             // 1•bŠÔ‚É20ŒÂ
+	emitter.duration = 0.0f;          // –³§ŒÀ‚É”­¶‚³‚¹‚é‘z’è
+	emitter.shape = ParticleShape::Box;
+	emitter.boxHalfSize = Vector3(100.0f, 0.0f, 100.0f);
+	emitter.direction = Vector3(0.0f, -1.0f, 0.0f);
+	emitter.spreadAngle = 3.0f;
+	emitter.speed.minimum = 1500.0f;
+	emitter.speed.maximum = 2000.0f;
+	emitter.lifeTime.minimum = 2.0f;
+	emitter.lifeTime.maximum = 3.0f;
+	emitter.size.minimum = 20.0f;
+	emitter.size.maximum = 40.0f;
+	emitter.startColor = Color::RGBToVector4(WHITE);
+	emitter.endColor = Vector4(255.0f,0.0f,0.0f,0.0f);
+	// UpdaterÝ’è
+	auto& updater = rain->GetUpdater().GetParticleUpdaterSettings();
+	updater.gravity = Vector3(0.0f, -100.0f, 0.0f);
+	updater.drag = 0.0f;
+	// •`‰æÝ’è
+	rain->SetAutoDestroy(false);
+	rain->SetBlendMode(BlendState::ALPHA);
 
 	//auto* smoke = new ParticleSystem();
 	//smoke->Load("data/poison.png", 5000);
