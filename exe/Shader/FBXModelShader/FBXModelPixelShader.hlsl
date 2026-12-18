@@ -7,6 +7,19 @@ SamplerState shadowSampler : register(s1);
 SamplerState normalSmp : register(s3); // ノーマルマップのサンプラー
 Texture2D _normalTex : register(t2); // ノーマルマップのテクスチャ
 
+Texture2D _DissolveTex : register(t4); // ディゾルブテクスチャ
+
+cbuffer DissolveParam : register(b9)
+{
+    float3 dissolveColor;
+    float dissolveCount;
+
+    float enableDissolve;
+    float dissolveSpeed;
+    float dissolvePow;
+    float dissolvePadding;
+};
+
 ScenePSOutput BasicPS_FBX(VSOutput input) : SV_TARGET
 {
     ScenePSOutput output;
@@ -73,9 +86,19 @@ ScenePSOutput BasicPS_FBX(VSOutput input) : SV_TARGET
             specularLightNoShadow += lightCol * spec;
         }
     }
-
+    
+    float dissolve = _DissolveTex.Sample(MainSampler, input.uv).r;
+    
+    float threshold = dissolve - dissolveCount;
+    
+    clip(-threshold);
+    
     float4 color = SampleMain(input.uv) * input.color;
-
+    
+    float edge = pow(1.0 - saturate(abs(threshold)), dissolvePow);
+    float4 edgeColor = float4(dissolveColor, 1.0f);
+    float edgeRate = edge * enableDissolve;
+    
     // 画像の透明な部分は描画しない
     clip(color.a - 0.001f);
 
@@ -84,7 +107,8 @@ ScenePSOutput BasicPS_FBX(VSOutput input) : SV_TARGET
 
     // 全てのライトを合成(影はディレクショナルライトと環境光にだけ掛ける)
     float3 finalRGB = color.rgb * (diffuseLight + diffuseLightNoShadow);
-
+    finalRGB = lerp(finalRGB, edgeColor.xyz, edgeRate);
+    
     float3 specularSum = specularLight  + specularLightNoShadow;
     finalRGB += specularSum * specularColor.rgb * specularStrength * enableSpecular;
     

@@ -11,6 +11,19 @@ Texture2D<float> aoTexture : register(t6);
 
 SamplerState materialSampler : register(s0);
 
+Texture2D _DissolveTex : register(t7); // ディゾルブテクスチャ
+
+cbuffer DissolveParam : register(b9)
+{
+    float3 dissolveColor;
+    float dissolveCount;
+
+    float enableDissolve;
+    float dissolveSpeed;
+    float dissolvePow;
+    float dissolvePadding;
+};
+
 static const float PI = 3.14159265f;
 
 cbuffer PBRMaterialParam : register(b7)
@@ -115,11 +128,24 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
 
     float4 albedoTex = albedoTexture.Sample(materialSampler, _output.uv);
 
-    //Leapで必要か不必要の判定
+    //Lerpで必要か不必要の判定
     float3 vertexColor = _output.color.rgb;
 
     float3 albedo = lerp(materialAlbedo,materialAlbedo * albedoTex.rgb,(float) useAlbedoMap);
+    
+    float dissolve = _DissolveTex.Sample(materialSampler, _output.uv).r;
 
+    float threshold = dissolve - dissolveCount;
+
+    // ディゾルブによるピクセル破棄
+    clip(-threshold);
+
+    // エッジの計算
+    float edge = pow(1.0f - saturate(abs(threshold)), dissolvePow);
+
+    float3 edgeColor = dissolveColor;
+    float edgeRate = edge * enableDissolve;
+    
     albedo *= vertexColor;
 
     float metallicTex = metallicTexture.Sample(materialSampler, _output.uv).r;
@@ -205,6 +231,7 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
     // --------------------------------
 
     float3 finalColor = directLighting + ambient;
+    finalColor = lerp(finalColor, edgeColor, edgeRate);
 
     float alpha = albedoTex.a * _output.color.a;
     clip(alpha - 0.001f);
