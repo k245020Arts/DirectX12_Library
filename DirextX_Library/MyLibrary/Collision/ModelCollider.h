@@ -10,13 +10,23 @@ class ModelCollider : public CollisionMesh
 public:
 	explicit ModelCollider(const FBXModel* _model) : model(_model) {}
 
-	// 今の姿勢と位置で三角形を作り直す
-	// 動くモデルは毎フレーム、動かないモデルは配置後に1回呼ぶ
-	void Update();
+	
+	/// <summary>
+	/// アニメーション付きのボーンは毎フレーム呼ばないといけないので、この関数を呼ぶ
+	/// ※ボーンなしでも、SRT行列に変更が生じたら、この関数を呼んで当たり判定の情報を更新しないといけない
+	/// </summary>
+	void RefreshCollisionToBone();
+
+	/// <summary>
+	/// アニメーションがついていない物は初期化だけ呼べば良いので、この関数を呼ぶ
+	/// ※ボーンなしでも、SRT行列に変更が生じたら、RefreshCollisionToBoneを呼んで当たり判定の情報を更新しないといけない
+	/// </summary>
+	void InitCollisionToModel();
 
 	void ForEachWorldTriangle(const TriangleFunc& func) const override;
 
 private:
+
 	struct CollisionTriangle { Vector3 a, b, c; };
 
 	const FBXModel* model;                     // 持ち主ではないので delete しない

@@ -4,21 +4,29 @@
 
 Vector3 PolygonCollision::ClosestPointOnTriangle(const Vector3& p, const Vector3& a, const Vector3& b, const Vector3& c)
 {
-	const Vector3 ab = b - a, ac = c - a, ap = p - a;
-	const float d1 = ab.Dot(ap), d2 = ac.Dot(ap);
-	if (d1 <= 0.0f && d2 <= 0.0f) return a;                      // 頂点a
+	const Vector3 ab = b - a;
+	const Vector3 ac = c - a;
+	const Vector3 ap = p - a;
+	const float d1 = ab.Dot(ap);
+	const float d2 = ac.Dot(ap);
+	if (d1 <= 0.0f && d2 <= 0.0f) 
+		return a;                      // 頂点a
 
 	const Vector3 bp = p - b;
-	const float d3 = ab.Dot(bp), d4 = ac.Dot(bp);
-	if (d3 >= 0.0f && d4 <= d3) return b;                        // 頂点b
+	const float d3 = ab.Dot(bp);
+	const float	d4 = ac.Dot(bp);
+	if (d3 >= 0.0f && d4 <= d3) 
+		return b;                        // 頂点b
 
 	const float vc = d1 * d4 - d3 * d2;
 	if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f)                  // 辺ab
 		return a + ab * (d1 / (d1 - d3));
 
 	const Vector3 cp = p - c;
-	const float d5 = ab.Dot(cp), d6 = ac.Dot(cp);
-	if (d6 >= 0.0f && d5 <= d6) return c;                        // 頂点c
+	const float d5 = ab.Dot(cp); 
+	const float d6 = ac.Dot(cp);
+	if (d6 >= 0.0f && d5 <= d6) 
+		return c;                        // 頂点c
 
 	const float vb = d5 * d2 - d1 * d6;
 	if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f)                  // 辺ac
@@ -69,7 +77,8 @@ bool PolygonCollision::ResolveSphere(const CollisionMesh* mesh, Vector3& center,
 
 bool PolygonCollision::Raycast(const CollisionMesh* mesh, const Vector3& origin, const Vector3& direction, float maxDistance, float& outDistance)
 {
-	if (mesh == nullptr) return false;
+	if (mesh == nullptr) 
+		return false;
 
 	const DirectX::XMVECTOR o = DirectX::XMLoadFloat3(&origin);
 	const DirectX::XMVECTOR d = DirectX::XMLoadFloat3(&direction);
@@ -103,7 +112,8 @@ bool PolygonCollision::OverlapSphere(const CollisionMesh* mesh, const Vector3& c
 
 	mesh->ForEachWorldTriangle([&](const Vector3& a, const Vector3& b, const Vector3& c)
 	{
-		if (hit) return; // 1枚当たれば残りは調べない
+		if (hit)
+		   return; // 1枚当たれば残りは調べない
 
 		const Vector3 diff = center - ClosestPointOnTriangle(center, a, b, c);
 		hit = diff.Dot(diff) < radius * radius;

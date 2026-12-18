@@ -25,6 +25,11 @@ struct TTime
 	float speed = 0.2f;
 };
 
+/// <summary>
+/// 最初の検証用のシーン
+/// 自分用なので、画面には表示されない
+/// </summary>
+
 class Scene
 {
 public:

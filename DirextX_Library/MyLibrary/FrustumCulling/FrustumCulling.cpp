@@ -79,7 +79,6 @@ bool FrustumCulling::isBoxInFrustum(const BoundingBox& b) const
 {
 	// 平面ごとに「その平面の法線の向きに一番飛び出している頂点」だけを調べる。
 	// その頂点が外側(< 0)なら、8頂点すべてが外側なので、箱ごと外側にある。
-	// (8頂点すべてを調べて「全部が外側か」を数えるのと、結果は同じ)
 	for (int i = 0; i < 6; i++)
 	{
 		const Vector4& p = frPlanes[i];

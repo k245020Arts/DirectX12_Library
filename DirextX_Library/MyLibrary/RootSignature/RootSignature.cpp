@@ -152,7 +152,7 @@ void RootSignature::SetModelRootSignature()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS;
 
 	// RootParameter
-	CD3DX12_ROOT_PARAMETER rootParam[12] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[14] = {};
 
 	// RootParameter 0 : b0 Transform
 	rootParam[0].InitAsConstantBufferView(0,0,D3D12_SHADER_VISIBILITY_ALL);
@@ -220,6 +220,18 @@ void RootSignature::SetModelRootSignature()
 	// RootParameter 11 : b8 カスタムシェーダー用の定数バッファ（FBXModel::CreateCustomConstantBuffer）
 	// ここの番号を変えるときは、FBXModel.cpp の kCustomCBVRootIndexStandard も合わせる
 	rootParam[11].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
+
+	D3D12_DESCRIPTOR_RANGE dissolveRange = {};
+
+	dissolveRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	dissolveRange.NumDescriptors = 1;
+	dissolveRange.BaseShaderRegister = 4;
+	dissolveRange.RegisterSpace = 0;
+	dissolveRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	rootParam[12].InitAsDescriptorTable(1, &dissolveRange, D3D12_SHADER_VISIBILITY_ALL);
+
+	rootParam[13].InitAsConstantBufferView(9, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0
 	D3D12_STATIC_SAMPLER_DESC samplerDescs[5] = {};
@@ -850,7 +862,7 @@ void RootSignature::SetPBRRootSignature()
 	flag |= D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS;
 
 	// RootParameter
-	CD3DX12_ROOT_PARAMETER rootParam[16] = {};
+	CD3DX12_ROOT_PARAMETER rootParam[18] = {};
 
 	// RootParameter 0 : b0 Transform
 	rootParam[0].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL);
@@ -950,6 +962,18 @@ void RootSignature::SetPBRRootSignature()
 	// RootParameter 15 : b8 カスタムシェーダー用の定数バッファ（FBXModel::CreateCustomConstantBuffer）
 	// ここの番号を変えるときは、FBXModel.cpp の kCustomCBVRootIndexPBR も合わせる
 	rootParam[15].InitAsConstantBufferView(8, 0, D3D12_SHADER_VISIBILITY_ALL);
+
+	D3D12_DESCRIPTOR_RANGE dissolveRange = {};
+
+	dissolveRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	dissolveRange.NumDescriptors = 1;
+	dissolveRange.BaseShaderRegister = 7;
+	dissolveRange.RegisterSpace = 0;
+	dissolveRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	rootParam[16].InitAsDescriptorTable(1, &dissolveRange, D3D12_SHADER_VISIBILITY_ALL);
+
+	rootParam[17].InitAsConstantBufferView(9, 0, D3D12_SHADER_VISIBILITY_ALL);
 
 	//Static Sampler : s0
 	D3D12_STATIC_SAMPLER_DESC samplerDescs[5] = {};

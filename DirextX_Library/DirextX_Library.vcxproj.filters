@@ -232,9 +232,6 @@
     <Filter Include="MyLibrary\Particle">
       <UniqueIdentifier>{a1f25547-0128-4c24-9dac-6e3b03fed0fb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Shader\Particle">
-      <UniqueIdentifier>{6f7e76ba-5f7c-494a-b1f8-79e881a8e67b}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MyLibrary\PostEffect\ScreenCracks">
       <UniqueIdentifier>{e07b126f-ef3e-4eb1-8d18-dbbdfe9e95b3}</UniqueIdentifier>
     </Filter>
@@ -1046,15 +1043,6 @@
     </None>
     <None Include="Shader\2DTextureShader\BillboardCommon.hlsli">
       <Filter>Shader\2DTextureShader</Filter>
-    </None>
-    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleCommon.hlsli">
-      <Filter>Shader\Particle</Filter>
-    </None>
-    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleVertexShader.hlsl">
-      <Filter>Shader\Particle</Filter>
-    </None>
-    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticlePixelShader.hlsl">
-      <Filter>Shader\Particle</Filter>
     </None>
   </ItemGroup>
   <ItemGroup Label="Filters">

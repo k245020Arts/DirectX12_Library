@@ -3,7 +3,8 @@
 
 void PolygonCollider::ForEachWorldTriangle(const TriangleFunc& func) const
 {
-	if (polygon == nullptr) return;
+	if (polygon == nullptr) 
+		return;
 
 	const Matrix world = polygon->GetWorldMatrix();
 	const auto& vertices = polygon->GetVertices();
@@ -16,7 +17,8 @@ void PolygonCollider::ForEachWorldTriangle(const TriangleFunc& func) const
 		const Vector3 c = world.TransformPoint(vertices[indices[i + 2]].position);
 
 		const Vector3 n = (b - a).Cross(c - a);
-		if (n.Dot(n) < 1e-8f) continue; // –ÊÏƒ[ƒ‚Íœ‚­
+		if (n.Dot(n) < 1e-8f) 
+			continue; // –ÊÏƒ[ƒ‚Íœ‚­
 
 		func(a, b, c);
 	}

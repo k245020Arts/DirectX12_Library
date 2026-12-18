@@ -919,7 +919,7 @@ void AssimpLoader::ApplyStaticMeshNodeTransforms(ModelData& model)
             used[meshIndex] = true;
             const Mesh& source = model.meshes[meshIndex];
 
-            // ボーンを持つメッシュは、今まで通り1つだけ残して焼き込まない
+            // ボーンを持つメッシュは、1つだけ残して焼き込まない
             if (source.hasBones)
             {
                 if (skinnedIndices[meshIndex] < 0)

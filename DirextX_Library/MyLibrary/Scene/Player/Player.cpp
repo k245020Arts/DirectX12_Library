@@ -12,11 +12,13 @@ Player::Player()
 	player = new FBXModel();
 	player->Load(L"data/Walking.fbx", false, true);
 	player->GetTransform().position.y = 200.0f;
+	player->GetTransform().position.z = -200.0f;
 	player->LoadAnimation(L"data/Idle.fbx");
 	player->LoadAnimation(L"data/Fast Run.fbx");
 	player->PlayAnimation(2, true);
 	player->SetBlendMode(BlendState::NO_BLEND);
 	player->SetAlpha(0.5f);
+	player->IsDissolveFadeInStart(0.2f);
 }
 
 Player::~Player()

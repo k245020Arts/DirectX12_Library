@@ -16,7 +16,11 @@ VSOutput main(ModelVSInput input, uint instNo : SV_InstanceID)
     VSOutput output = (VSOutput) 0;
 
     float4 localPos = float4(input.pos, 1.0f);
-    float4 worldPos = mul(World, localPos);
+    // インスタンシングのときは、インスタンスごとのワールド行列と影フラグ(そうでなければ、b0 の World と SV_InstanceID)
+    float4x4 W = ResolveWorld(input);
+    uint shadowNo = ResolveShadowNo(input, instNo);
+
+    float4 worldPos = mul(W, localPos);
     
     float height = saturate(input.pos.y);
     float windSpeed = grassTime * 4.0f;
@@ -36,11 +40,7 @@ VSOutput main(ModelVSInput input, uint instNo : SV_InstanceID)
     direction = normalize(direction + 0.0001f);
 
     // 接触影響範囲
-    float influence = 1.0f - smoothstep(
-        0.0f,
-        hitRadius,
-        distanceToPlayer
-    );
+    float influence = 1.0f - smoothstep(0.0f,hitRadius,distanceToPlayer);
 
     // 接触してからの経過時間
     float elapsed = grassTime - hitTime;
@@ -52,18 +52,14 @@ VSOutput main(ModelVSInput input, uint instNo : SV_InstanceID)
     float bounce = 1.0f + sin(elapsed * 18.0f) * 0.25f;
 
     // 接触による変形量
-    float push = hitStrength
-               * influence
-               * decay
-               * bounce
-               * height;
+    float push = hitStrength * influence * decay * bounce * height;
 
     // 草をプレイヤーから離れる方向に倒す
     worldPos.x += direction.x * push;
     worldPos.z += direction.y * push;
     
     float4 shadowPos = worldPos;
-    if (instNo == 1)
+    if (shadowNo == 1)
     {
         shadowPos = mul(shadow, worldPos);
     }
@@ -75,8 +71,8 @@ VSOutput main(ModelVSInput input, uint instNo : SV_InstanceID)
     
     output.color = input.color;
     output.uv = input.uv; // ここが変更点。入力からuvを渡す
-    output.normal = mul(World, normal);
-    output.instNo = instNo;
+    output.normal = mul(W, normal);
+    output.instNo = shadowNo;
     output.shadowPosition = mul(lightViewProjection, worldPos);
     output.worldPosition = worldPos;
     

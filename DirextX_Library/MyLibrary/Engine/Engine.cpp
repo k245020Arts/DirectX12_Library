@@ -345,7 +345,7 @@ ComPtr<IDXGIAdapter> Engine::CreateAdapter()
         if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
             continue; // WARPは除外 
         if (SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&pDevice))))
-            break; // ここでRTX 4050が先に来るはず } }
+            break; // ここでRTX 4050が先に来るはず
     }
 
     return adapter;

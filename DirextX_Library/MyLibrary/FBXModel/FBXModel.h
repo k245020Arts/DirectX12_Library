@@ -79,6 +79,20 @@ struct TextureSRVData
 	DescriptorHandle* metallicMap;
 	DescriptorHandle* roughnessMap;
 	DescriptorHandle* aoMap;
+
+	//Dissolve
+	DescriptorHandle* dissolveMap;
+};
+
+struct DissolveParam
+{
+	Vector3 color = Color::RGBToVector3(BLUE);
+	float dissolveCount = 0;
+
+	float enableDissolve = 0.0f;
+	float speed = 0.2f;
+	float pow = 20.0f;
+	float padding;
 };
 
 // IKソルバーの種類
@@ -226,6 +240,9 @@ public:
 	const std::vector<Matrix>& GetBoneMatrices() const;
 	Matrix GetWorldMatrix() const { return BuildWorldMatrix(); }
 
+	void IsDissolveFadeInStart(float _speed);
+	void IsDissolveFadeOutStart(float _speed);
+
 private:
 
 	using ConstantPtr = std::vector<std::shared_ptr<ConstBuffer>>;
@@ -241,6 +258,7 @@ private:
 		ConstantPtr bloom;
 		ConstantPtr heightMap;
 		ConstantPtr PBRParam;
+		ConstantPtr dissolveParam;
 
 		ConstantBufferData()
 		{
@@ -253,6 +271,7 @@ private:
 			bloom.resize(FRAME_BUFFER_COUNT);
 			heightMap.resize(FRAME_BUFFER_COUNT);
 			PBRParam.resize(FRAME_BUFFER_COUNT);
+			dissolveParam.resize(FRAME_BUFFER_COUNT);
 		}
 	};
 
@@ -351,6 +370,7 @@ private:
 	BloomParam bloomParam;
 	HeightMapParam heightMapParam;
 	PBRMaterialParam PBRParam;
+	DissolveParam dissolveParam;
 
 	// ---- <モデル名>.fbx.json との受け渡し ----
 	std::wstring modelFilePath;      // Load に渡されたモデルのパス
@@ -364,4 +384,16 @@ private:
 	DescriptorHandle* GetTexDescriptorHeap(const std::wstring& _path);
 
 	BlendState blendState = BlendState::NO_BLEND;
+
+	enum DissolveMode
+	{
+		None = -1,
+		FeadIn = 0,
+		FeadOut = 1,
+	};
+	DissolveMode dissolveFedeIn = None;
+
+	float dissolveBaseCount = 0.0f;
+
+	void DissolveUpdate();
 };

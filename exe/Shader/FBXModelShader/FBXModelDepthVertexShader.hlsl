@@ -7,6 +7,14 @@ struct DepthVSInput
     float4 color : COLOR;
     uint4 boneno : BONENO;
     float4 weights : WEIGHT;
+#ifdef INSTANCED
+    // インスタンシング用(BasicShaderHeader.hlsli の ModelVSInput と同じ)
+    float4 instWorld0 : INSTANCEWORLD0;
+    float4 instWorld1 : INSTANCEWORLD1;
+    float4 instWorld2 : INSTANCEWORLD2;
+    float4 instWorld3 : INSTANCEWORLD3;
+    float4 instParam : INSTANCEPARAM;
+#endif
 };
 
 cbuffer Transform : register(b0)
@@ -40,7 +48,13 @@ float4 DepthVS_FBX(DepthVSInput input) : SV_POSITION
         bonePos = localPos;
     }
 
-    float4 worldPos = mul(World, bonePos);
+#ifdef INSTANCED
+    float4x4 W = transpose(float4x4(input.instWorld0, input.instWorld1, input.instWorld2, input.instWorld3));
+#else
+    float4x4 W = World;
+#endif
+
+    float4 worldPos = mul(W, bonePos);
     float4 lightViewPos = mul(View, worldPos);
     return mul(Proj, lightViewPos);
 }

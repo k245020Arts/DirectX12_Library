@@ -76,6 +76,13 @@ namespace {
 
 FBXModel::FBXModel()
 {
+	dissolveParam.pow = 30.0f;
+
+	animator = nullptr;
+}
+
+FBXModel::~FBXModel()
+{
 	Detach();                                    // 自分が誰かに付いているなら外れる
 
 	for (FBXModel* child : attachedChildren)     // 自分に付いているものを、取り外す
@@ -88,11 +95,6 @@ FBXModel::FBXModel()
 	}
 
 	animator = nullptr;
-}
-
-FBXModel::~FBXModel()
-{
-
 }
 
 ResultErrorHandle FBXModel::Load(const std::string& _modelFilePath)
@@ -191,7 +193,9 @@ ResultErrorHandle FBXModel::LoadAnimation(const std::wstring& _modelFilePath)
 
 void FBXModel::Update()
 {
-	animator->Update(DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale());
+	const float deltaTime = DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
+	animator->Update(deltaTime);
+	DissolveUpdate();
 
 	/*Matrix matrix = Matrix::Rotation(transform.rotation);
 
@@ -280,6 +284,12 @@ void FBXModel::DrawMeshes(RootSignature* _rootSignature, PipelineState* _pipelin
 			commandList->SetGraphicsRootDescriptorTable(12, materialHandles[i].metallicMap->handleGPU);
 			commandList->SetGraphicsRootDescriptorTable(13, materialHandles[i].roughnessMap->handleGPU);
 			commandList->SetGraphicsRootDescriptorTable(14, materialHandles[i].aoMap->handleGPU);
+			commandList->SetGraphicsRootDescriptorTable(16, materialHandles[i].dissolveMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
+			commandList->SetGraphicsRootConstantBufferView(17, constantBufferPtr.dissolveParam[currentIndex]->GetAddress()); // そのメッシュに対応するディスクリプタテーブルをセット
+		}
+		else {
+			commandList->SetGraphicsRootDescriptorTable(12, materialHandles[i].dissolveMap->handleGPU); // そのメッシュに対応するディスクリプタテーブルをセット
+			commandList->SetGraphicsRootConstantBufferView(13, constantBufferPtr.dissolveParam[currentIndex]->GetAddress()); // そのメッシュに対応するディスクリプタテーブルをセット
 		}
 
 		// カスタムシェーダー用の定数バッファ（b8）。Shader に定数バッファがなければ何も渡さない
@@ -482,6 +492,7 @@ void FBXModel::Init()
 		CreateConstantBufferData<BloomParam>(constantBufferPtr.bloom[i], L"ブルーム用用定数バッファの生成に失敗\n");
 		CreateConstantBufferData<HeightMapParam>(constantBufferPtr.heightMap[i], L"ハイトマップ用定数バッファの生成に失敗\n");
 		CreateConstantBufferData<PBRMaterialParam>(constantBufferPtr.PBRParam[i], L"PBR用定数バッファの生成に失敗\n");
+		CreateConstantBufferData<DissolveParam>(constantBufferPtr.dissolveParam[i], L"ディゾルブ用用定数バッファの生成に失敗\n");
 
 		// 変換行列の登録
 		auto ptr = constantBufferPtr.matrixTransform[i]->GetPtr<MatrixTransform>();
@@ -524,6 +535,10 @@ void FBXModel::Init()
 
 		auto pbr = constantBufferPtr.PBRParam[i]->GetPtr<PBRMaterialParam>();
 		*pbr = PBRParam;
+
+		auto dissolve = constantBufferPtr.dissolveParam[i]->GetPtr<DissolveParam>();
+
+		*dissolve = dissolveParam;
 	}
 
 	materialHandles.clear();
@@ -538,6 +553,7 @@ void FBXModel::Init()
 		srvData.metallicMap = GetTexDescriptorHeap(modelData.meshes[i].MetallicMap);
 		srvData.roughnessMap = GetTexDescriptorHeap(modelData.meshes[i].RoughnessMap);
 		srvData.aoMap = GetTexDescriptorHeap(modelData.meshes[i].AoMap);
+		srvData.dissolveMap = GetTexDescriptorHeap(L"data/DissolveTex8.png"); //一旦デフォルトのテクスチャを挿入
 
 		materialHandles.push_back(srvData);
 	}
@@ -858,6 +874,10 @@ void FBXModel::VertexMapping(const Camera3D* _camera)
 
 		auto pbr = constantBufferPtr.PBRParam[i]->GetPtr<PBRMaterialParam>();
 		*pbr = PBRParam;
+
+		auto dissolve = constantBufferPtr.dissolveParam[i]->GetPtr<DissolveParam>();
+
+		*dissolve = dissolveParam;
 	}
 
 	if (instanceBatch)
@@ -893,7 +913,7 @@ void FBXModel::VertexMapping(const Camera3D* _camera)
 
 	for (int i = 0; i < 8; i++)
 	{
-		corners[i] = world.TransformPoint(corners[i]); // 戻り値を受け取らないと、ローカル座標のままになる
+		corners[i] = world.TransformPoint(corners[i]);
 
 		worldBoundingBox.min.x = std::min(worldBoundingBox.min.x, corners[i].x);
 		worldBoundingBox.min.y = std::min(worldBoundingBox.min.y, corners[i].y);
@@ -1197,6 +1217,19 @@ void FBXModel::ShaderParamSerializeImgui()
 
 		ImGui::Spacing();
 
+		bool feadIn = false;
+		if(ImGui::Button(u8"フェードイン##Dissolve"))
+		{
+			IsDissolveFadeInStart(dissolveParam.speed);
+		}
+
+		bool feadOut = false;
+		if (ImGui::Button(u8"フェードアウト##Dissolve"))
+		{
+			IsDissolveFadeOutStart(dissolveParam.speed);
+		}
+		ImGui::ColorEdit3(u8"色##Dissolve", &dissolveParam.color.x);
+
 		// ================= ブルーム =================
 		ImGui::TextUnformatted(u8"ブルーム（光る）");
 		ImGui::Separator();
@@ -1293,6 +1326,44 @@ DescriptorHandle* FBXModel::GetTexDescriptorHeap(const std::wstring& _path)
 	auto handle = DescriptorHeap::GetInstance()->Register(TextureLoader::GetInstance(), path);
 
 	return handle;
+}
+
+void FBXModel::DissolveUpdate()
+{
+	const float deltaTime = DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
+	float t = 0.0f;
+	switch (dissolveFedeIn)
+	{
+	case FBXModel::None:
+		break;
+	case FBXModel::FeadIn:
+
+		dissolveBaseCount += dissolveParam.speed * deltaTime;
+		t = std::clamp(dissolveBaseCount, 0.0f, 1.0f);
+
+		dissolveParam.dissolveCount = Easing::Lerp(0.0f, 1.0f, t);
+
+		if (t >= 1.0f) {
+			dissolveParam.dissolveCount = 1.0f;
+			dissolveFedeIn = None;
+			dissolveParam.enableDissolve = 0.0f;
+		}
+		break;
+	case FBXModel::FeadOut:
+		dissolveBaseCount -= dissolveParam.speed * deltaTime;
+		t = std::clamp(dissolveBaseCount, 0.0f, 1.0f);
+
+		dissolveParam.dissolveCount = Easing::Lerp(0.0f, 1.0f, t);
+
+		if (t <= 0.0f) {
+			dissolveParam.dissolveCount = 0.0f;
+			dissolveFedeIn = None;
+			dissolveParam.enableDissolve = 0.0f;
+		}
+		break;
+	default:
+		break;
+	}
 }
 
 void FBXModel::AttachToNode(FBXModel* parent, const std::wstring& nodeName)
@@ -1394,4 +1465,22 @@ const std::vector<Matrix>& FBXModel::GetBoneMatrices() const
 {
 	static const std::vector<Matrix> empty;
 	return animator ? animator->GetBoneMatrices() : empty;
+}
+
+void FBXModel::IsDissolveFadeInStart(float _speed)
+{
+	dissolveParam.dissolveCount = 0.0f;
+	dissolveBaseCount = 0.0f;
+	dissolveParam.speed = _speed;
+	dissolveFedeIn = FeadIn;
+	dissolveParam.enableDissolve = 1.0f;
+}
+
+void FBXModel::IsDissolveFadeOutStart(float _speed)
+{
+	dissolveParam.dissolveCount = 1.0f;
+	dissolveBaseCount = 1.0f;
+	dissolveParam.speed = _speed;
+	dissolveFedeIn = FeadOut;
+	dissolveParam.enableDissolve = 1.0f;
 }

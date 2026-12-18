@@ -364,12 +364,6 @@
     <ClInclude Include="Shader\Water\RiverSplash.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticlePixelShader.hlsl">
-      <FileType>Document</FileType>
-    </None>
-    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleVertexShader.hlsl">
-      <FileType>Document</FileType>
-    </None>
     <FxCompile Include="Shader\2DBaseShader\Basic_PixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -702,7 +696,6 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\..\..\Downloads\ParticleSystem\ソースファイル\Shader\Particle\ParticleCommon.hlsli" />
     <None Include="ImGui\imgui_bezier_math.inl" />
     <None Include="ImGui\imgui_extra_math.inl" />
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli" />
