@@ -72,8 +72,8 @@ void Player::Update()
 	}
 	if (input->GetKeyInput(KeyCode::Z)) player->GetTransform().position = Vector3(0, 200, 0);
 
-	/*Camera3D::GetInstance()->SetTarget(player->GetTransform().position);
-	Camera3D::GetInstance()->SetPosition(player->GetTransform().position + matrix.TransformDirection(Vector3(0.0f, 600.0f, -800.0f)));*/
+	Camera3D::GetInstance()->SetTarget(player->GetTransform().position);
+	Camera3D::GetInstance()->SetPosition(player->GetTransform().position + matrix.TransformDirection(Vector3(0.0f, 600.0f, -800.0f)));
 
 	if (fead)
 	{

@@ -42,6 +42,8 @@ DemoScene::DemoScene()
 
 	/*floorCollider = std::make_unique<ModelCollider>(plane);*/
 
+	DeltaTime::GetInstance()->TimeMeasurementStart();
+
 	ShadowMapCreater::GetInstance()->SetUseShadowMap(false, 2048, 2048);
 	ShadowMapCreater::GetInstance()->SetFollowCamera(true);
 
@@ -77,14 +79,14 @@ DemoScene::DemoScene()
 	{
 		for (int j = 0; j < ZNUM; j++)
 		{
-			DeltaTime::GetInstance()->TimeMeasurementStart();
+			
 			Transform t;
 			t.position = Vector3(i * 70.0f - 300.0f, 80.0f, j * 70.0f - 300.0f);
 
 			grassPositions.push_back(t.position);
 			grassBatch->Add(t);
 			drawNum++;
-			DeltaTime::GetInstance()->TimeMeasurementFinish("‘ƒ‚ƒfƒ‹" + std::to_string(drawNum) + "‰Šú‰»Š®—¹");
+			
 		}
 	}
 	grassShader->SetFloat("hitTime", -10000.0f);
@@ -249,6 +251,16 @@ DemoScene::DemoScene()
 
 	boxCollider = std::make_unique<PolygonCollider>(box);
 	box1Collider = std::make_unique<PolygonCollider>(box1);
+
+	DeltaTime::GetInstance()->TimeMeasurementFinish("‰Šú‰»ŠÔ");
+
+	///Time Taken:‰Šú‰»ŠÔ497 ms
+	//Time Taken : ‰Šú‰»ŠÔ497564300 ns
+	//Time Taken : ‰Šú‰»ŠÔ0.497 •b
+
+	///Time Taken:‰Šú‰»ŠÔ3641 ms
+	///Time Taken : ‰Šú‰»ŠÔ3641010400 ns
+	///Time Taken : ‰Šú‰»ŠÔ3.641 •b
 }
 
 DemoScene::~DemoScene()

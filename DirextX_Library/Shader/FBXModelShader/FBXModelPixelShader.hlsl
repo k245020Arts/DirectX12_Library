@@ -102,7 +102,7 @@ ScenePSOutput BasicPS_FBX(VSOutput input) : SV_TARGET
     // ‰æ‘œ‚Ì“§–¾‚È•”•ª‚Í•`‰æ‚µ‚È‚¢
     clip(color.a - 0.001f);
     
-    DitherPixelAlphaMatrix(input.svpos.xy, color.a);
+    DitherPixelAlpha(input.svpos.xy, color.a);
 
     //float shadowColor = CalculateShadow(input.shadowPosition, 0.001f); // ¡‚Ì’l‚Ì‚Ü‚Ü
     //float shadowFactor = lerp(0.3f, 1.0f, shadowColor);

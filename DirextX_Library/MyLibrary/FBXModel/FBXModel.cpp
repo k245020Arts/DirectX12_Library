@@ -553,7 +553,7 @@ void FBXModel::Init()
 		srvData.metallicMap = GetTexDescriptorHeap(modelData.meshes[i].MetallicMap);
 		srvData.roughnessMap = GetTexDescriptorHeap(modelData.meshes[i].RoughnessMap);
 		srvData.aoMap = GetTexDescriptorHeap(modelData.meshes[i].AoMap);
-		srvData.dissolveMap = GetTexDescriptorHeap(L"data/DissolveTex8.png"); //一旦デフォルトのテクスチャを挿入
+		srvData.dissolveMap = GetTexDescriptorHeap(L"data/DissolveTex6.png"); //一旦デフォルトのテクスチャを挿入
 
 		materialHandles.push_back(srvData);
 	}
