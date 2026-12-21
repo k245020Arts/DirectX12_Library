@@ -701,6 +701,7 @@
     <None Include="Shader\2DBaseShader\BasicShaderHeader.hlsli" />
     <None Include="Shader\2DTextureShader\BillboardCommon.hlsli" />
     <None Include="Shader\Helper\ColorUtil.hlsli" />
+    <None Include="Shader\Helper\DitherAlpha.hlsli" />
     <None Include="Shader\Helper\MainTexture.hlsli" />
     <None Include="Shader\Helper\Noise.hlsli" />
     <None Include="Shader\Helper\SceneOutput.hlsli" />

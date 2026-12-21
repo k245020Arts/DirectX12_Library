@@ -95,8 +95,6 @@ struct ModelVSInput
 // ============================================================================
 //  インスタンシング対応のヘルパー
 //    頂点シェーダーのファイルの先頭で #define INSTANCED してから include すると、インスタンス用の入力が有効になる
-//    (例: FBXModelInstancedVertexShader.hlsl は、#define INSTANCED して FBXModelVertexShader.hlsl を include するだけ)
-//    INSTANCED が無いときは、今までと同じ動き(b0 の World と SV_InstanceID を使う)
 //
 //    ResolveWorld(input)             : そのインスタンスのワールド行列
 //    ResolveShadowNo(input, instNo)  : 1 なら地面の影(影の行列を掛ける)。VSOutput.instNo にもこれを入れる
@@ -180,5 +178,14 @@ struct VSOutput
     float4 shadowPosition : TEXCOORD1;
     float4 worldPosition : TEXCOORD2;
 };
+
+static const float4x4 DITHER_MATRIX =
+{
+    0.0 / 16.0, 8.0 / 16.0, 2.0 / 16.0, 10.0 / 16.0,
+   12.0 / 16.0, 4.0 / 16.0, 14.0 / 16.0, 6.0 / 16.0,
+    3.0 / 16.0, 11.0 / 16.0, 1.0 / 16.0, 9.0 / 16.0,
+   15.0 / 16.0, 7.0 / 16.0, 13.0 / 16.0, 5.0 / 16.0
+};
+
 
 #endif

@@ -34,6 +34,7 @@
 #include "../Helper/ColorUtil.hlsli"
 #include "../Helper/Noise.hlsli"
 #include "../Helper/SceneOutput.hlsli"
+#include "../Helper/DitherAlpha.hlsli"
 
 #include "../Light/Light.hlsli"
 

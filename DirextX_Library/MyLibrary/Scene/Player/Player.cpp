@@ -17,7 +17,7 @@ Player::Player()
 	player->LoadAnimation(L"data/Fast Run.fbx");
 	player->PlayAnimation(2, true);
 	player->SetBlendMode(BlendState::NO_BLEND);
-	player->SetAlpha(0.5f);
+	player->SetAlpha(1.0f);
 	player->IsDissolveFadeInStart(0.2f);
 }
 
@@ -55,6 +55,15 @@ void Player::Update()
 	if (input->GetKeyInput(KeyCode::Left))  player->GetTransform().rotation.y -= 0.02f;
 	if (input->GetKeyInput(KeyCode::Right)) player->GetTransform().rotation.y += 0.02f;
 
+	if (input->GetKeyInput(KeyCode::Enter))
+	{
+		player->SetAlpha(1.0f);
+		fead = true;
+		alphaValue = 1.0f;
+	}
+	
+	if (input->GetKeyInput(KeyCode::Space)) player->SetAlpha(1.0f);
+
 	if (isMove) {
 		player->PlayAnimation(dash ? 2 : 0, true, 0.2f);
 	}
@@ -66,6 +75,16 @@ void Player::Update()
 	/*Camera3D::GetInstance()->SetTarget(player->GetTransform().position);
 	Camera3D::GetInstance()->SetPosition(player->GetTransform().position + matrix.TransformDirection(Vector3(0.0f, 600.0f, -800.0f)));*/
 
+	if (fead)
+	{
+		alphaValue -= DeltaTime::GetInstance()->GetDeltaTimeMulTimeScale();
+		if (alphaValue <= 0.0f)
+		{
+			alphaValue = 0.0f;
+			fead = false;
+		}
+		player->SetAlpha(alphaValue);
+	}
 }
 
 bool Player::IsGround(CollisionMesh* _collider)

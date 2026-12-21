@@ -28,4 +28,6 @@ private:
 	float velocityY = 0.0f;
 	float gravity = 980.0f;   // ‰ºŒü‚«‚Ì‰Á‘¬“xi1•b‚ ‚½‚èj
 	bool grounded = false;
+	bool fead = false;
+	float alphaValue = 1.0f;
 };

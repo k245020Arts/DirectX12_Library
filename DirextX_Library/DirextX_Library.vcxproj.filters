@@ -1044,6 +1044,9 @@
     <None Include="Shader\2DTextureShader\BillboardCommon.hlsli">
       <Filter>Shader\2DTextureShader</Filter>
     </None>
+    <None Include="Shader\Helper\DitherAlpha.hlsli">
+      <Filter>Shader\Helper</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup Label="Filters">
     <Filter Include="MyLibrary\Color">

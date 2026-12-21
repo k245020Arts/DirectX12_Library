@@ -1,6 +1,8 @@
 #include "../../2DBaseShader/BasicShaderHeader.hlsli"
 #include "../../Shadow/ShadowSample.hlsli"
 #include "../../Light/Light.hlsli"
+#include "../../Helper/Noise.hlsli"
+#include "../../Helper/DitherAlpha.hlsli"
 
 Texture2D<float4> albedoTexture : register(t0);
 Texture2D<float4> normalTexture : register(t2);
@@ -127,6 +129,7 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
     ScenePSOutput output;
 
     float4 albedoTex = albedoTexture.Sample(materialSampler, _output.uv);
+    //float4 albedoTex = SampleMain(_output.uv);
 
     //Lerpで必要か不必要の判定
     float3 vertexColor = _output.color.rgb;
@@ -234,6 +237,8 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
     finalColor = lerp(finalColor, edgeColor, edgeRate);
 
     float alpha = albedoTex.a * _output.color.a;
+       
+    DitherPixelAlpha(_output.svpos.xy, alpha);
     clip(alpha - 0.001f);
 
 
@@ -245,6 +250,6 @@ ScenePSOutput main(VSOutput _output, uint instNo : SV_InstanceID)
 
     // 光らせたい色。しきい値(threshold)はブルームのエフェクト側で掛ける
     output.bloom = float4(finalColor * enableBloom * bloomIntensity, 1.0f);
-    
+   
     return output;
 }

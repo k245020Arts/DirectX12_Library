@@ -44,4 +44,11 @@ float FractalNoise(float2 p)
     return value / 0.9375f; // 0.5 + 0.25 + 0.125 + 0.0625 で割って、0~1 にそろえる
 }
 
+// 半透明ディザ抜き用（網目が目立ちにくい均一な散らばり）
+float InterleavedGradientNoise(float2 pixelPos)
+{
+    float3 magic = float3(0.06711056f, 0.00583715f, 52.9829189f);
+    return frac(magic.z * frac(dot(pixelPos, magic.xy)));
+}
+
 #endif
