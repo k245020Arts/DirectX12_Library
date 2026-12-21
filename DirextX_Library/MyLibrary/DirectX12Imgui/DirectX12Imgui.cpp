@@ -42,7 +42,9 @@ void DirectX12Imgui::SetUpImGui(HWND hwnd)
     SetUpStyle();
 
     // 4. Win32 バックエンドの初期化
-    IM_ASSERT(ImGui_ImplWin32_Init(hwnd));
+    const bool win32Ok = ImGui_ImplWin32_Init(hwnd);
+    IM_ASSERT(win32Ok);
+    (void)win32Ok;
 
     ImGui_ImplDX12_InitInfo initInfo{};
 
@@ -82,7 +84,9 @@ void DirectX12Imgui::SetUpImGui(HWND hwnd)
             DescriptorHeap::GetInstance()->Free(cpu, gpu);
         };
 
-    IM_ASSERT(ImGui_ImplDX12_Init(&initInfo));
+    const bool dx12Ok = ImGui_ImplDX12_Init(&initInfo);
+    IM_ASSERT(dx12Ok);
+    (void)dx12Ok;
 
 #endif
 }
@@ -135,13 +139,19 @@ void DirectX12Imgui::DebugRenderer()
 	std::string fps = std::to_string(DeltaTime::GetInstance()->GetFPS());
 	ImGui::Text("FPS = %s \n", fps.c_str());
 
-	ImGui::End();
+    ImGui::End();
+
+#else
+    ImGui::Begin("Release");
+
+    std::string fps = std::to_string(DeltaTime::GetInstance()->GetFPS());
+    ImGui::Text("FPS = %s \n", fps.c_str());
+
+    ImGui::End();
 
 #endif //  _DEBUG
 
-#else
-    std::string fps = std::to_string(DeltaTime::GetInstance()->GetFPS());
-    printf("FPS = %s \n", fps.c_str());
+
 #endif // IMGUI
 }
 

@@ -241,6 +241,7 @@ public:
 
 	void IsDissolveFadeInStart(float _speed);
 	void IsDissolveFadeOutStart(float _speed);
+	void SetDissolveColor(const Vector3& _color);
 
 private:
 

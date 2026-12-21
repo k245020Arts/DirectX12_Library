@@ -140,7 +140,6 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\DirectXTex-main\DirectXTex\Bin\Desktop_2022_Win10\x64\Release;%(AdditionalLibraryDirectories);$(ProjectDir)\Assimp\lib;$(ProjectDir)./</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>DirectX12_lib.exe</OutputFile>
     </Link>
     <PostBuildEvent>
       <Command>copy /Y "$(ProjectDir)\Assimp\bin\*.dll" "$(OutDir)"</Command>

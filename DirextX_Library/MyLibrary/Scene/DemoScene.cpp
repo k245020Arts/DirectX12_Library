@@ -32,15 +32,32 @@
 DemoScene::DemoScene()
 {
 	//plane = new FBXModel();
-	//plane->Load("data/planeNormal3.fbx");
-	////plane->Load("data/DemoScene/Map1.fbx");
+	////plane->Load("data/planeNormal3.fbx");
+	//plane->Load("data/DemoScene/Map1.fbx");
 	//plane->GetTransform().position = Vector3(0.f, 0.f, 0.f);
 	//plane->GetTransform().rotation = Vector3(0.0f, 0.f, 0.f);
 	//plane->GetTransform().scale = Vector3(1.0f, 1.0f, 1.0f);
 	//plane->SetColor(WHITE);
 	//plane->EnableToSpecularMap(false);
+	//plane->IsDissolveFadeInStart(0.2f);
 
-	/*floorCollider = std::make_unique<ModelCollider>(plane);*/
+	//floorCollider = std::make_unique<ModelCollider>(plane);
+	//floorCollider->InitCollisionToModel();
+
+	box = new Box3D();
+
+	box->GetTransform().position = Vector3(0.0f, -50.0f, 0.0f);
+	box->GetTransform().rotation = Vector3();
+	box->GetTransform().scale = Vector3(100, 1, 100);
+
+	box1 = new Box3D();
+
+	box1->GetTransform().position = Vector3(100, 0, 200);
+	box1->GetTransform().rotation = Vector3(90.0f * DegToRad, 0.0f, 0.0f);
+	box1->GetTransform().scale = Vector3(1, 10, 10);
+
+	boxCollider = std::make_unique<PolygonCollider>(box);
+	box1Collider = std::make_unique<PolygonCollider>(box1);
 
 	DeltaTime::GetInstance()->TimeMeasurementStart();
 
@@ -237,20 +254,7 @@ DemoScene::DemoScene()
 	//smoke->SetAutoDestroy(false);
 	//smoke->SetBlendMode(BlendState::ALPHA);
 
-	box = new Box3D();
-
-	box->GetTransform().position = Vector3(0.0f,-50.0f,0.0f);
-	box->GetTransform().rotation = Vector3();
-	box->GetTransform().scale = Vector3(100, 1, 100);
-
-	box1 = new Box3D();
-
-	box1->GetTransform().position = Vector3(100,0,200);
-	box1->GetTransform().rotation = Vector3(90.0f * DegToRad,0.0f,0.0f);
-	box1->GetTransform().scale = Vector3(1, 10, 10);
-
-	boxCollider = std::make_unique<PolygonCollider>(box);
-	box1Collider = std::make_unique<PolygonCollider>(box1);
+	
 
 	DeltaTime::GetInstance()->TimeMeasurementFinish("‰Šú‰»ŠÔ");
 

@@ -553,7 +553,7 @@ void FBXModel::Init()
 		srvData.metallicMap = GetTexDescriptorHeap(modelData.meshes[i].MetallicMap);
 		srvData.roughnessMap = GetTexDescriptorHeap(modelData.meshes[i].RoughnessMap);
 		srvData.aoMap = GetTexDescriptorHeap(modelData.meshes[i].AoMap);
-		srvData.dissolveMap = GetTexDescriptorHeap(L"data/DissolveTex6.png"); //一旦デフォルトのテクスチャを挿入
+		srvData.dissolveMap = GetTexDescriptorHeap(L"data/DissolveTex5.png"); //一旦デフォルトのテクスチャを挿入
 
 		materialHandles.push_back(srvData);
 	}
@@ -1485,4 +1485,9 @@ void FBXModel::IsDissolveFadeOutStart(float _speed)
 	dissolveParam.speed = _speed;
 	dissolveFedeIn = FeadOut;
 	dissolveParam.enableDissolve = 1.0f;
+}
+
+void FBXModel::SetDissolveColor(const Vector3& _color)
+{
+	dissolveParam.color = _color;
 }
